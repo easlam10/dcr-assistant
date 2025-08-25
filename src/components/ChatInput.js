@@ -18,6 +18,24 @@ export default function ChatInput({ onSendMessage, isLoading = false }) {
     }
   };
 
+  const sendAudioForTranscription = async (blob) => {
+    try {
+      const form = new FormData();
+      form.append("audio", blob, "input.webm");
+      const res = await fetch("/api/transcribe", {
+        method: "POST",
+        body: form,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Transcription failed");
+      if (data.transcript) {
+        onSendMessage(data.transcript);
+      }
+    } catch (err) {
+      console.error("Transcription error:", err);
+    }
+  };
+
   const toggleRecording = async () => {
     if (isRecording) {
       // Stop recording
@@ -25,7 +43,9 @@ export default function ChatInput({ onSendMessage, isLoading = false }) {
       setIsRecording(false);
     } else {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+        });
         const mediaRecorder = new MediaRecorder(stream);
         mediaRecorderRef.current = mediaRecorder;
         audioChunksRef.current = [];
@@ -37,9 +57,10 @@ export default function ChatInput({ onSendMessage, isLoading = false }) {
         };
 
         mediaRecorder.onstop = () => {
-          const audioBlob = new Blob(audioChunksRef.current, { type: "audio/webm" });
-          // Handle the audio blob here if needed
-          console.log("Recorded audio blob:", audioBlob);
+          const audioBlob = new Blob(audioChunksRef.current, {
+            type: "audio/webm",
+          });
+          sendAudioForTranscription(audioBlob);
         };
 
         mediaRecorder.start();

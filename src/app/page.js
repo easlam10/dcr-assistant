@@ -1,25 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "@/components/Sidebar";
 import ChatInterface from "@/components/ChatInterface";
 
 export default function Home() {
-  const [chats, setChats] = useState([
-    { id: "1", title: "Chat 1" },
-    { id: "2", title: "Chat 2" },
-    { id: "3", title: "Chat 3" },
-    { id: "4", title: "Chat 4" },
-  ]);
-  const [currentChatId, setCurrentChatId] = useState("1");
+  const [chats, setChats] = useState([]);
+  const [currentChatId, setCurrentChatId] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Fetch chat history from MongoDB when component mounts
+    const fetchChats = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch('/api/chat/history');
+        
+        if (response.ok) {
+          const data = await response.json();
+          setChats(data.chats || []);
+          
+          // Set current chat ID to the first chat if available
+          if (data.chats && data.chats.length > 0) {
+            setCurrentChatId(data.chats[0].conversationId);
+          }
+        } else {
+          console.error('Failed to fetch chat history');
+        }
+      } catch (error) {
+        console.error('Error fetching chats:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchChats();
+  }, []);
 
   const handleNewChat = () => {
+    const newChatId = `conv_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     const newChat = {
-      id: Date.now().toString(),
-      title: `Chat ${chats.length + 1}`,
+      conversationId: newChatId,
+      title: `New Chat`,
+      timestamp: new Date(),
     };
+    
     setChats((prev) => [newChat, ...prev]);
-    setCurrentChatId(newChat.id);
+    setCurrentChatId(newChatId);
   };
 
   const handleSelectChat = (chatId) => {
@@ -45,9 +72,30 @@ export default function Home() {
         onSelectChat={handleSelectChat}
         onSettings={handleSettings}
         onAccount={handleAccount}
+        isLoading={isLoading}
       />
       <div className="flex-1 flex flex-col">
-        <ChatInterface />
+        {/* Header */}
+        <div className="bg-white border-b border-gray-200 px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-800">
+                KIPS ERP Assistant
+              </h1>
+              <p className="text-gray-600">
+                Intelligent Database Assistant with Context Awareness
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Content */}
+        <div className="flex-1 flex">
+          {/* Chat Interface */}
+          <div className="w-full transition-all duration-300">
+            <ChatInterface key={currentChatId} initialConversationId={currentChatId} />
+          </div>
+        </div>
       </div>
     </div>
   );

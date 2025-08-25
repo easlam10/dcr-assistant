@@ -1,7 +1,7 @@
 "use client";
 
-import { Plus, MessageCircle, Settings, User, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { Plus, MessageCircle, Settings, User, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 export default function Sidebar({
@@ -11,6 +11,7 @@ export default function Sidebar({
   onSelectChat,
   onSettings,
   onAccount,
+  isLoading = false
 }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -50,26 +51,40 @@ export default function Sidebar({
 
         {/* Chat History */}
         <div className="flex-1 overflow-y-auto p-4">
-          <div className="space-y-1">
-            {chats.map((chat) => (
-              <button
-                key={chat.id}
-                onClick={() => onSelectChat(chat.id)}
-                className={cn(
-                  "w-full text-left p-3 rounded-lg flex items-center gap-3 transition-colors",
-                  currentChatId === chat.id
-                    ? "bg-blue-100 text-blue-600"
-                    : "text-gray-600 hover:bg-gray-100",
-                  isCollapsed ? "justify-center" : ""
-                )}
-              >
-                <MessageCircle className="w-4 h-4 flex-shrink-0" />
-                {!isCollapsed && (
-                  <span className="truncate">{chat.title}</span>
-                )}
-              </button>
-            ))}
-          </div>
+          {isLoading ? (
+            <div className="flex justify-center items-center h-32">
+              <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+            </div>
+          ) : (
+            <div className="space-y-1">
+              {chats.length > 0 ? (
+                chats.map((chat) => (
+                  <button
+                    key={chat.id}
+                    onClick={() => onSelectChat(chat.id)}
+                    className={cn(
+                      "w-full text-left p-3 rounded-lg flex items-center gap-3 transition-colors",
+                      currentChatId === chat.id
+                        ? "bg-blue-100 text-blue-600"
+                        : "text-gray-600 hover:bg-gray-100",
+                      isCollapsed ? "justify-center" : ""
+                    )}
+                  >
+                    <MessageCircle className="w-4 h-4 flex-shrink-0" />
+                    {!isCollapsed && (
+                      <span className="truncate">
+                        {chat.title || chat.message?.substring(0, 20) || `Chat ${chat.id}`}
+                      </span>
+                    )}
+                  </button>
+                ))
+              ) : (
+                <div className="text-center p-4 text-gray-500">
+                  No previous chats
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Footer */}
