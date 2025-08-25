@@ -4,45 +4,66 @@ const dbConfig = {
   host: process.env.DB_HOST || "localhost",
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || "db_kips_erp",
+  database: process.env.DB_NAME || "kips_erp",
   port: process.env.DB_PORT || 3306,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
 };
 
+console.log("🗄️ Database Configuration:");
+console.log(`   Host: ${dbConfig.host}`);
+console.log(`   User: ${dbConfig.user}`);
+console.log(`   Database: ${dbConfig.database}`);
+console.log(`   Port: ${dbConfig.port}`);
+console.log(`   Connection Limit: ${dbConfig.connectionLimit}`);
+
 let pool;
 
 export async function getConnection() {
   if (!pool) {
+    console.log("🔌 Creating new database connection pool...");
     pool = mysql.createPool(dbConfig);
+    console.log("✅ Database connection pool created successfully");
+  } else {
+    console.log("🔄 Reusing existing database connection pool");
   }
   return pool;
 }
 
 export async function query(sql, params = []) {
+  console.log("🔍 Executing database query...");
+  console.log(`   SQL: ${sql}`);
+  console.log(`   Params: ${JSON.stringify(params)}`);
+  
   const connection = await getConnection();
   try {
+    console.log("📤 Sending query to database...");
     const [rows] = await connection.execute(sql, params);
+    console.log(`✅ Query executed successfully. Rows returned: ${rows.length}`);
     return rows;
   } catch (error) {
-    console.error("Database query error:", error);
+    console.error("❌ Database query error:", error);
+    console.error(`   Failed SQL: ${sql}`);
+    console.error(`   Failed Params: ${JSON.stringify(params)}`);
     throw error;
   }
 }
 
 export async function getTableData(tableName, limit = 100) {
   try {
+    console.log(`📊 Getting data from table: ${tableName} (limit: ${limit})`);
     const sql = `SELECT * FROM ${tableName} LIMIT ?`;
     return await query(sql, [limit]);
   } catch (error) {
-    console.error(`Error fetching data from ${tableName}:`, error);
+    console.error(`❌ Error fetching data from ${tableName}:`, error);
     return [];
   }
 }
 
 export async function searchDatabase(searchTerm) {
   try {
+    console.log(`🔍 Searching database for: "${searchTerm}"`);
     // Search across multiple relevant tables
     const tables = [
       "tbl_applicants",
@@ -57,6 +78,7 @@ export async function searchDatabase(searchTerm) {
 
     for (const table of tables) {
       try {
+        console.log(`   🔍 Searching table: ${table}`);
         // Get table structure to find text columns
         const columns = await query(`DESCRIBE ${table}`);
         const textColumns = columns
@@ -77,16 +99,18 @@ export async function searchDatabase(searchTerm) {
           const params = textColumns.map(() => `%${searchTerm}%`);
 
           const results = await query(sql, params);
+          console.log(`   ✅ Found ${results.length} results in ${table}`);
           allResults.push(...results);
         }
       } catch (error) {
-        console.error(`Error searching table ${table}:`, error);
+        console.error(`   ❌ Error searching table ${table}:`, error);
       }
     }
 
+    console.log(`🎯 Total search results: ${allResults.length}`);
     return allResults;
   } catch (error) {
-    console.error("Database search error:", error);
+    console.error("❌ Database search error:", error);
     return [];
   }
 }

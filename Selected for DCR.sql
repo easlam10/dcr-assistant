@@ -1,19 +1,3 @@
-/*
- Navicat Premium Data Transfer
-
- Source Server         : KIPS ERP NEW RDC
- Source Server Type    : MySQL
- Source Server Version : 80039 (8.0.39-0ubuntu0.20.04.1)
- Source Host           : 192.168.2.55:3306
- Source Schema         : db_kips_erp
-
- Target Server Type    : MySQL
- Target Server Version : 80039 (8.0.39-0ubuntu0.20.04.1)
- File Encoding         : 65001
-
- Date: 23/07/2025 16:12:46
-*/
-
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
@@ -35,7 +19,7 @@ CREATE TABLE `tbl_admission_type`  (
 -- ----------------------------
 -- Table structure for tbl_applicant_status
 -- ----------------------------
-DROP TABLE IF EXISTS `tbl_applicant_status`;
+DROP TABLE IF EXISTS `tbl_applicant_status`; 
 CREATE TABLE `tbl_applicant_status`  (
   `a_status_id` int NOT NULL AUTO_INCREMENT,
   `a_status_no` int NOT NULL COMMENT 'a_no',
@@ -63,40 +47,40 @@ CREATE TABLE `tbl_applicant_status`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 55789 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;
 
 -- ----------------------------
--- Table structure for tbl_applicants
+-- Table structure for tbl_applicants (ENRICHED METADATA)
 -- ----------------------------
-DROP TABLE IF EXISTS `tbl_applicants`;
+DROP TABLE IF EXISTS `tbl_applicants`; 
 CREATE TABLE `tbl_applicants`  (
-  `a_no` int NOT NULL AUTO_INCREMENT,
-  `a_reg` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT '0',
-  `a_campus_id` int NOT NULL COMMENT 'tbl_campuses:camp_no',
-  `a_doa` datetime NULL DEFAULT CURRENT_TIMESTAMP,
-  `a_session_id` int NOT NULL,
-  `a_program_id` int NOT NULL DEFAULT 0 COMMENT 'tbl_programs:p_id',
-  `a_discipline_id` int NOT NULL DEFAULT 0 COMMENT 'tbl_discipline:discipline_id',
-  `a_discipline_sid` int NOT NULL DEFAULT 0 COMMENT 'tbl_discipline_sub:discipline_sid',
-  `a_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
-  `a_fname` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `a_gender` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'MALE',
-  `a_dob` date NULL DEFAULT NULL,
+  `a_no` int NOT NULL AUTO_INCREMENT COMMENT 'Primary key - unique applicant ID',
+  `a_reg` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT '0' COMMENT 'Allocated roll/registration number for the applicant (human-readable identifier)',
+  `a_campus_id` int NOT NULL COMMENT 'Campus FK -> tbl_campuses.camp_no (critical for campus-wise analysis)',
+  `a_doa` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Date of admission/application creation (used for enrollment counts by day/month)',
+  `a_session_id` int NOT NULL COMMENT 'Academic session identifier',
+  `a_program_id` int NOT NULL DEFAULT 0 COMMENT 'Program FK -> tbl_programs.p_id',
+  `a_discipline_id` int NOT NULL DEFAULT 0 COMMENT 'Discipline FK -> tbl_discipline.discipline_id',
+  `a_discipline_sid` int NOT NULL DEFAULT 0 COMMENT 'Sub-discipline FK -> tbl_discipline_sub.discipline_sid',
+  `a_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Applicant full name',
+  `a_fname` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'Father name',
+  `a_gender` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'MALE' COMMENT 'Gender',
+  `a_dob` date NULL DEFAULT NULL COMMENT 'Date of birth',
   `a_cnic` varchar(25) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Applicant CNIC/B-Form',
   `a_fcnic` varchar(25) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Father CNIC',
-  `a_nationality` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `a_area` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `a_caddress` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `a_ccity` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `a_paddress` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `a_pcity` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `a_lcontact` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'ec applicant father no',
-  `a_mcontact` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'ec applicant no',
-  `a_econtact` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `a_fcontact` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Father Contact Number',
-  `a_current_school` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `a_category` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `a_total_marks_old` smallint NULL DEFAULT 0,
-  `a_obtained_marks_old` int NULL DEFAULT 0,
-  `a_total_marks` int NULL DEFAULT 0,
-  `a_obtained_marks` int NULL DEFAULT 0 COMMENT 'Obtained Marks (PAST)',
+  `a_nationality` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Nationality',
+  `a_area` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Area/City (free text)',
+  `a_caddress` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Current address',
+  `a_ccity` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Current city',
+  `a_paddress` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Permanent address',
+  `a_pcity` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Permanent city',
+  `a_lcontact` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Emergency contact (father) number',
+  `a_mcontact` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Applicant mobile number',
+  `a_econtact` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Email contact',
+  `a_fcontact` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Father contact number',
+  `a_current_school` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Current/last attended school',
+  `a_category` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Applicant category (if any)',
+  `a_total_marks_old` smallint NULL DEFAULT 0 COMMENT 'Legacy total marks',
+  `a_obtained_marks_old` int NULL DEFAULT 0 COMMENT 'Legacy obtained marks',
+  `a_total_marks` int NULL DEFAULT 0 COMMENT 'Current total marks',
+  `a_obtained_marks` int NULL DEFAULT 0 COMMENT 'Current obtained marks (past)',
   `a_total_phy` smallint NULL DEFAULT 0,
   `a_obtained_phy` smallint NULL DEFAULT 0,
   `a_total_che` smallint NULL DEFAULT 0,
@@ -130,10 +114,10 @@ CREATE TABLE `tbl_applicants`  (
   `parent_sec_id` int UNSIGNED NULL DEFAULT 0,
   `sec_id` int NULL DEFAULT NULL,
   `a_pic` varchar(200) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT 'no_image.gif',
-  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Record creation timestamp (used for enrollment trend analysis)',
   `a_tran` tinyint(1) NULL DEFAULT 0 COMMENT 'Is Transferred?',
-  `is_posted` tinyint(1) NOT NULL DEFAULT 0,
-  `created_by` int NULL DEFAULT 1 COMMENT 'tbl_users:u_no',
+  `is_posted` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'Posted flag to other systems',
+  `created_by` int NULL DEFAULT 1 COMMENT 'User FK -> tbl_users.u_no',
   `a_status_mode` int NULL DEFAULT 1 COMMENT '1:active, 2:left, 3:struck-off, 4:other',
   `a_status_type` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
   `a_status_reason` varchar(1000) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
@@ -204,72 +188,80 @@ CREATE TABLE `tbl_applicants`  (
   INDEX `p_group_id`(`p_group_id` ASC) USING BTREE,
   INDEX `pt_id`(`pt_id` ASC) USING BTREE,
   INDEX `sec_id`(`sec_id` ASC) USING BTREE,
-  INDEX `a_reg`(`a_reg` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1344891 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;
+  INDEX `a_reg`(`a_reg` ASC) USING BTREE COMMENT 'Search by allocated registration/roll number'
+) ENGINE = InnoDB AUTO_INCREMENT = 1344891 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci COMMENT = 'Applicants master table. Use created_on/a_doa for enrollment counts; a_campus_id joins to tbl_campuses.camp_no; a_reg is the allocated roll/registration identifier.';
+
+-- IMPORTANT RELATIONSHIP/USAGE NOTES (AI HINTS):
+-- - Enrollment counts by date: COUNT(*) with DATE(a_doa) or DATE(created_on)
+-- - Campus-wise analytics: JOIN tbl_campuses ON tbl_applicants.a_campus_id = tbl_campuses.camp_no
+-- - Program/discipline filters: a_program_id -> tbl_programs.p_id; a_discipline_id -> tbl_discipline.discipline_id; a_discipline_sid -> tbl_discipline_sub.discipline_sid
+-- - Applicant identity search: a_reg (allocated roll/registration), a_cnic, a_name
+-- - Only active records: WHERE a_status_mode = 1 (if needed by business rule)
+-- - Time windows: use BETWEEN on a_doa/created_on for day/week/month ranges
 
 -- ----------------------------
 -- Table structure for tbl_attendance_staff
 -- ----------------------------
-DROP TABLE IF EXISTS `tbl_attendance_staff`;
+DROP TABLE IF EXISTS `tbl_attendance_staff`; 
 CREATE TABLE `tbl_attendance_staff`  (
-  `att_sta_no` bigint NOT NULL AUTO_INCREMENT,
-  `att_sta_u_no` int NULL DEFAULT 0,
-  `att_sta_s_no` int NULL DEFAULT 0 COMMENT 's_id',
-  `att_sta_id` int NOT NULL DEFAULT 0 COMMENT 's_no',
-  `att_sta_type_in` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'Automated',
-  `att_sta_camp_id_in` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `att_sta_ter_ip_in` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `att_sta_dt_in` datetime NULL DEFAULT NULL,
-  `att_sta_sensor_in` int NULL DEFAULT 0,
-  `att_sta_type_out` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'Automated',
-  `att_sta_camp_id_out` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `att_sta_ter_ip_out` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `att_sta_dt_out` datetime NULL DEFAULT NULL,
-  `att_sta_sensor_out` int NULL DEFAULT 0,
-  `att_sta_subject_id` int NULL DEFAULT 0,
-  `att_sta_status` tinyint NOT NULL DEFAULT 1,
-  `att_sta_rm_in` text CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL,
-  `att_sta_rm_out` text CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL,
-  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `client_ip` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `is_posted` tinyint(1) NOT NULL DEFAULT 0,
-  `att_sta_cm_posted` tinyint(1) NULL DEFAULT 0,
-  `att_sta_cm_id` int NULL DEFAULT NULL,
-  `att_sta_cm_deduct` tinyint(1) NULL DEFAULT 0,
-  `att_sta_cm_datetime` datetime NULL DEFAULT NULL,
-  `att_sta_cm_remarks` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `att_sta_dd_posted` tinyint(1) NULL DEFAULT 0,
-  `att_sta_dd_id` int NULL DEFAULT NULL,
-  `att_sta_dd_deduct` tinyint(1) NULL DEFAULT 0,
-  `att_sta_dd_datetime` datetime NULL DEFAULT NULL,
-  `att_sta_dd_remarks` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `att_sta_supervision_state` smallint NULL DEFAULT 0,
-  `att_sta_hr_posted` tinyint(1) NULL DEFAULT 0,
-  `att_sta_hr_id` int NULL DEFAULT NULL,
-  `att_sta_hr_deduct` tinyint(1) NULL DEFAULT 0,
-  `att_sta_hr_datetime` datetime NULL DEFAULT NULL,
-  `att_sta_hr_remarks` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `att_sta_log_id` bigint NULL DEFAULT 0,
-  `att_sta_guid` char(36) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  PRIMARY KEY (`att_sta_no`) USING BTREE,
-  INDEX `att_sta_u_no`(`att_sta_u_no` ASC) USING BTREE,
-  INDEX `att_sta_s_no`(`att_sta_s_no` ASC) USING BTREE,
-  INDEX `att_sta_type_in`(`att_sta_type_in` ASC) USING BTREE,
-  INDEX `att_sta_camp_id_in`(`att_sta_camp_id_in` ASC) USING BTREE,
-  INDEX `att_sta_dt_in`(`att_sta_dt_in` ASC) USING BTREE,
-  INDEX `att_sta_type_out`(`att_sta_type_out` ASC) USING BTREE,
-  INDEX `att_sta_camp_id_out`(`att_sta_camp_id_out` ASC) USING BTREE,
-  INDEX `att_sta_dt_out`(`att_sta_dt_out` ASC) USING BTREE,
-  INDEX `att_sta_subject_id`(`att_sta_subject_id` ASC) USING BTREE,
-  INDEX `att_sta_id`(`att_sta_id` ASC) USING BTREE,
-  INDEX `att_sta_guid`(`att_sta_guid` ASC) USING BTREE,
-  INDEX `att_sta_log_id`(`att_sta_log_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 225330907 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;
+  `att_sta_no` bigint NOT NULL AUTO_INCREMENT COMMENT 'Unique attendance record ID',
+  `att_sta_u_no` int NULL DEFAULT 0 COMMENT 'User ID from tbl_users (optional, for system users)',
+  `att_sta_s_no` int NULL DEFAULT 0 COMMENT 'Staff ID from tbl_staff (s_no) - links to staff record',
+  `att_sta_id` int NOT NULL DEFAULT 0 COMMENT 'Staff ID from tbl_staff (s_no) - PRIMARY KEY for attendance tracking',
+  `att_sta_type_in` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'Automated' COMMENT 'Entry type: Automated, Manual, etc.',
+  `att_sta_camp_id_in` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Campus ID where staff punched in',
+  `att_sta_ter_ip_in` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Terminal IP address for punch-in',
+  `att_sta_dt_in` datetime NULL DEFAULT NULL COMMENT 'Date and time when staff punched IN (NULL = absent)',
+  `att_sta_sensor_in` int NULL DEFAULT 0 COMMENT 'Sensor ID used for punch-in',
+  `att_sta_type_out` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'Automated' COMMENT 'Exit type: Automated, Manual, etc.',
+  `att_sta_camp_id_out` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Campus ID where staff punched out',
+  `att_sta_ter_ip_out` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Terminal IP address for punch-out',
+  `att_sta_dt_out` datetime NULL DEFAULT NULL COMMENT 'Date and time when staff punched OUT (NULL = no punch-out recorded)',
+  `att_sta_sensor_out` int NULL DEFAULT 0 COMMENT 'Sensor ID used for punch-out',
+  `att_sta_subject_id` int NULL DEFAULT 0 COMMENT 'Subject ID if attendance is subject-specific',
+  `att_sta_status` tinyint NOT NULL DEFAULT 1 COMMENT 'Record status: 1=Active, 0=Deleted',
+  `att_sta_rm_in` text CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL COMMENT 'Remarks for punch-in',
+  `att_sta_rm_out` text CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL COMMENT 'Remarks for punch-out',
+  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'When this attendance record was created',
+  `client_ip` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Client IP that created this record',
+  `is_posted` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'Whether attendance has been posted to payroll/HR systems',
+  `att_sta_cm_posted` tinyint(1) NULL DEFAULT 0 COMMENT 'Posted to Campus Manager system',
+  `att_sta_cm_id` int NULL DEFAULT NULL COMMENT 'Campus Manager record ID',
+  `att_sta_cm_deduct` tinyint(1) NULL DEFAULT 0 COMMENT 'Deduction applied by Campus Manager',
+  `att_sta_cm_datetime` datetime NULL DEFAULT NULL COMMENT 'When posted to Campus Manager',
+  `att_sta_cm_remarks` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Campus Manager remarks',
+  `att_sta_dd_posted` tinyint(1) NULL DEFAULT 0 COMMENT 'Posted to Department Director system',
+  `att_sta_dd_id` int NULL DEFAULT NULL COMMENT 'Department Director record ID',
+  `att_sta_dd_deduct` tinyint(1) NULL DEFAULT 0 COMMENT 'Deduction applied by Department Director',
+  `att_sta_dd_datetime` datetime NULL DEFAULT NULL COMMENT 'When posted to Department Director',
+  `att_sta_dd_remarks` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Department Director remarks',
+  `att_sta_supervision_state` smallint NULL DEFAULT 0 COMMENT 'Supervision approval state',
+  `att_sta_hr_posted` tinyint(1) NULL DEFAULT 0 COMMENT 'Posted to HR system',
+  `att_sta_hr_id` int NULL DEFAULT NULL COMMENT 'HR record ID',
+  `att_sta_hr_deduct` tinyint(1) NULL DEFAULT 0 COMMENT 'Deduction applied by HR',
+  `att_sta_hr_datetime` datetime NULL DEFAULT NULL COMMENT 'When posted to HR',
+  `att_sta_hr_remarks` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'HR remarks',
+  `att_sta_log_id` bigint NULL DEFAULT 0 COMMENT 'Log record ID for audit trail',
+  `att_sta_guid` char(36) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Unique GUID for this attendance record',
+  PRIMARY KEY (`att_sta_no`) USING BTREE COMMENT 'Primary key - unique attendance record',
+  INDEX `att_sta_u_no`(`att_sta_u_no` ASC) USING BTREE COMMENT 'Index on user number for system user lookups',
+  INDEX `att_sta_s_no`(`att_sta_s_no` ASC) USING BTREE COMMENT 'Index on staff number for staff lookups',
+  INDEX `att_sta_type_in`(`att_sta_type_in` ASC) USING BTREE COMMENT 'Index on entry type for filtering',
+  INDEX `att_sta_camp_id_in`(`att_sta_camp_id_in` ASC) USING BTREE COMMENT 'Index on campus ID for campus-based queries',
+  INDEX `att_sta_dt_in`(`att_sta_dt_in` ASC) USING BTREE COMMENT 'Index on punch-in date for date-based queries',
+  INDEX `att_sta_type_out`(`att_sta_type_out` ASC) USING BTREE COMMENT 'Index on exit type for filtering',
+  INDEX `att_sta_camp_id_out`(`att_sta_camp_id_out` ASC) USING BTREE COMMENT 'Index on exit campus ID',
+  INDEX `att_sta_dt_out`(`att_sta_dt_out` ASC) USING BTREE COMMENT 'Index on punch-out date for exit time queries',
+  INDEX `att_sta_subject_id`(`att_sta_subject_id` ASC) USING BTREE COMMENT 'Index on subject ID for subject-specific attendance',
+  INDEX `att_sta_id`(`att_sta_id` ASC) USING BTREE COMMENT 'Index on staff ID (main lookup key)',
+  INDEX `att_sta_guid`(`att_sta_guid` ASC) USING BTREE COMMENT 'Index on GUID for unique record identification',
+  INDEX `att_sta_log_id`(`att_sta_log_id` ASC) USING BTREE COMMENT 'Index on log ID for audit trail queries'
+) ENGINE = InnoDB AUTO_INCREMENT = 225330907 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci COMMENT = 'Staff attendance records - ONLY contains records for staff who actually punched in/out. Absent staff have NO records in this table. To get total staff count, JOIN with tbl_staff.';
 
 -- ----------------------------
 -- Table structure for tbl_attendance_students
 -- ----------------------------
-DROP TABLE IF EXISTS `tbl_attendance_students`;
+DROP TABLE IF EXISTS `tbl_attendance_students`; 
 CREATE TABLE `tbl_attendance_students`  (
   `att_stu_no` bigint NOT NULL AUTO_INCREMENT,
   `att_a_no` int NOT NULL,
@@ -384,7 +376,7 @@ CREATE TABLE `tbl_campuses`  (
 -- ----------------------------
 -- Table structure for tbl_cash_collection
 -- ----------------------------
-DROP TABLE IF EXISTS `tbl_cash_collection`;
+DROP TABLE IF EXISTS `tbl_cash_collection`; 
 CREATE TABLE `tbl_cash_collection`  (
   `cc_no` int NOT NULL AUTO_INCREMENT,
   `fee_no` int NOT NULL,
@@ -729,7 +721,7 @@ CREATE TABLE `tbl_ec_applicant_package`  (
 -- ----------------------------
 -- Table structure for tbl_fee_collection
 -- ----------------------------
-DROP TABLE IF EXISTS `tbl_fee_collection`;
+DROP TABLE IF EXISTS `tbl_fee_collection`; 
 CREATE TABLE `tbl_fee_collection`  (
   `fee_no` int NOT NULL AUTO_INCREMENT,
   `fee_a_no` int NOT NULL COMMENT 'tbl_applicants:a_no',
@@ -1262,6 +1254,110 @@ CREATE TABLE `tbl_sessions`  (
   INDEX `p_id`(`p_id` ASC) USING BTREE,
   INDEX `p_group_id`(`p_group_id` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;
+
+
+DROP TABLE IF EXISTS `tbl_staff`;
+CREATE TABLE `tbl_staff`  (
+  `s_no` int NOT NULL AUTO_INCREMENT COMMENT 'Primary key - unique staff record ID',
+  `s_id` int NULL DEFAULT 0 COMMENT 'Legacy staff ID (may be duplicate)',
+  `u_no` int NULL DEFAULT 0 COMMENT 'User ID from tbl_users:u_no - links staff to user account',
+  `s_f_name` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL COMMENT 'Staff first name',
+  `s_m_name` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Staff middle name',
+  `s_l_name` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Staff last name',
+  `s_father_name` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Staff father name',
+  `s_father` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Staff father name (alternative field)',
+  `s_address_1` varchar(300) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Staff address line 1',
+  `s_address_2` varchar(300) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Staff address line 2',
+  `s_dob` date NULL DEFAULT NULL COMMENT 'Staff date of birth',
+  `s_gender` varchar(6) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'Male' COMMENT 'Staff gender: Male, Female',
+  `s_married` varchar(15) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'Un-Married' COMMENT 'Marital status: Married, Un-Married',
+  `s_gender_1` tinyint(1) NULL DEFAULT 1 COMMENT 'Gender as integer: 1=Male, 0=Female',
+  `s_married_1` tinyint(1) NULL DEFAULT 0 COMMENT 'Marital status as integer: 1=Married, 0=Unmarried',
+  `s_doj` date NULL DEFAULT '0000-00-00' COMMENT 'Staff date of joining',
+  `s_category_id` int NULL DEFAULT 0 COMMENT 'Staff category: 1=Management, 2=Faculty - CRITICAL for filtering faculty vs management',
+  `s_directorate_id` int NULL DEFAULT 0 COMMENT 'Directorate: 1=NDC, 2=DDS, 3=DDC, 4=HR, 5=Finance, 6=EC OutStation, 7=EC LHR',
+  `s_dept_id` int NOT NULL DEFAULT 0 COMMENT 'Department ID - links to tbl_departments:dept_no',
+  `s_desig_id` int NOT NULL DEFAULT 0 COMMENT 'Designation ID - links to tbl_designations:desig_no',
+  `s_camp_id` int NOT NULL DEFAULT 0 COMMENT 'Primary campus ID - links to tbl_campuses:camp_no - CRITICAL for campus-based queries',
+  `s_camp_id_2` int NULL DEFAULT 0 COMMENT '2nd Package Campus ID - links to tbl_campuses:camp_no',
+  `s_camp_id_3` int NULL DEFAULT 0 COMMENT '3rd Package Campus ID - links to tbl_campuses:camp_no',
+  `s_proj_id` int NOT NULL DEFAULT 0 COMMENT 'Project ID - links to tbl_projects:project_id',
+  `s_company_id` int NOT NULL DEFAULT 0 COMMENT 'Company ID - links to tbl_companies:company_id',
+  `s_area` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT 'NA' COMMENT 'Staff area/zone',
+  `s_shift` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'Morning' COMMENT 'Staff shift: Morning, Evening, Night',
+  `s_cnic` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Staff CNIC number',
+  `s_cnic_expiry` date NULL DEFAULT NULL COMMENT 'CNIC expiry date',
+  `s_bank_no` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Bank account number',
+  `s_bank_name` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Bank name',
+  `s_phone1` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Primary phone number',
+  `s_phone2` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Secondary phone number',
+  `s_phone3` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Tertiary phone number',
+  `s_email1` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Primary email address',
+  `s_email2` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Secondary email address',
+  `s_bg` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Blood group abbreviation',
+  `s_blood_group` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Full blood group name',
+  `s_religion` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Staff religion',
+  `s_sect` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Religious sect',
+  `s_job_status` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Job status: Full Time, Part Time, Contract, etc.',
+  `contract_id` int NOT NULL DEFAULT 0 COMMENT 'Contract ID - links to contract table',
+  `s_start_time` varchar(15) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '08:00' COMMENT 'Primary shift start time',
+  `s_end_time` varchar(15) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '15:00' COMMENT 'Primary shift end time',
+  `s_start_time2` varchar(51) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '07:30' COMMENT 'Secondary shift start time',
+  `s_end_time2` varchar(15) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '14:30' COMMENT 'Secondary shift end time',
+  `s_fp` longblob NULL COMMENT 'Fingerprint data (binary)',
+  `s_fps` varchar(4000) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Fingerprint data (string format)',
+  `s_status` tinyint(1) NOT NULL DEFAULT 1 COMMENT 'Staff status: 1=Active, 0=Inactive/Left',
+  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'When staff record was created',
+  `s_image` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'no_image.jpg' COMMENT 'Staff profile image filename',
+  `s_remarks` varchar(2000) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'General remarks about staff',
+  `p_no` int NOT NULL DEFAULT 0 COMMENT 'Package number - links to package table',
+  `s_subject1` int NULL DEFAULT 0 COMMENT 'Primary subject ID - links to tbl_subjects:sub_id',
+  `s_subject2` int NULL DEFAULT 0 COMMENT 'Secondary subject ID - links to tbl_subjects:sub_id',
+  `s_subject3` int NULL DEFAULT 0 COMMENT 'Tertiary subject ID - links to tbl_subjects:sub_id',
+  `s_subject4` int NULL DEFAULT 0 COMMENT 'Quaternary subject ID - links to tbl_subjects:sub_id',
+  `s_salary` int NULL DEFAULT 0 COMMENT 'Staff salary amount',
+  `s_courses_regular` tinyint NULL DEFAULT 0 COMMENT 'Number of regular courses assigned',
+  `s_courses_additional` tinyint NULL DEFAULT 0 COMMENT 'Number of additional courses assigned',
+  `s_courses_additional_rate` int NULL DEFAULT 0 COMMENT 'Rate for additional courses',
+  `s_courses_allocated` tinyint NULL DEFAULT 0 COMMENT 'Total courses allocated to staff',
+  `s_supervisor_id` int NULL DEFAULT 0 COMMENT 'Supervisor staff ID - self-referencing to tbl_staff:s_no',
+  `s_zone_id` int NULL DEFAULT 0 COMMENT 'Zone ID - links to tbl_zones:zone_id',
+  `s_satellite` tinyint(1) NULL DEFAULT 0 COMMENT 'Whether staff works at satellite campus: 1=Yes, 0=No',
+  `s_created_on` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'When staff record was created (alternative timestamp)',
+  `s_created_by` int NOT NULL DEFAULT 0 COMMENT 'User ID who created this staff record - links to tbl_users:u_no',
+  `s_status_remarks` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Remarks about staff status changes',
+  PRIMARY KEY (`s_no`) USING BTREE COMMENT 'Primary key - unique staff record',
+  INDEX `u_no`(`u_no` ASC) USING BTREE COMMENT 'Index on user number for user account lookups',
+  INDEX `s_category_id`(`s_category_id` ASC) USING BTREE COMMENT 'Index on category ID - CRITICAL for filtering faculty vs management',
+  INDEX `s_directorate_id`(`s_directorate_id` ASC) USING BTREE COMMENT 'Index on directorate ID for organizational queries',
+  INDEX `s_dept_id`(`s_dept_id` ASC) USING BTREE COMMENT 'Index on department ID for department-based queries',
+  INDEX `s_desig_id`(`s_desig_id` ASC) USING BTREE COMMENT 'Index on designation ID for role-based queries',
+  INDEX `s_camp_id`(`s_camp_id` ASC) USING BTREE COMMENT 'Index on primary campus ID - CRITICAL for campus-based queries',
+  INDEX `s_proj_id`(`s_proj_id` ASC) USING BTREE COMMENT 'Index on project ID for project-based queries',
+  INDEX `s_company_id`(`s_company_id` ASC) USING BTREE COMMENT 'Index on company ID for company-based queries',
+  INDEX `contract_id`(`contract_id` ASC) USING BTREE COMMENT 'Index on contract ID for contract-based queries',
+  INDEX `s_cnic`(`s_cnic` ASC) USING BTREE COMMENT 'Index on CNIC for identity lookups',
+  INDEX `s_bank_no`(`s_bank_no` ASC) USING BTREE COMMENT 'Index on bank account number',
+  INDEX `p_no`(`p_no` ASC) USING BTREE COMMENT 'Index on package number',
+  INDEX `s_subject1`(`s_subject1` ASC) USING BTREE COMMENT 'Index on primary subject for subject-based queries',
+  INDEX `s_supervisor_id`(`s_supervisor_id` ASC) USING BTREE COMMENT 'Index on supervisor ID for hierarchy queries',
+  INDEX `s_zone_id`(`s_zone_id` ASC) USING BTREE COMMENT 'Index on zone ID for zone-based queries',
+  INDEX `s_id`(`s_id` ASC) USING BTREE COMMENT 'Index on legacy staff ID'
+) ENGINE = InnoDB AUTO_INCREMENT = 25696 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = Dynamic COMMENT = 'Master staff table containing ALL staff records (active and inactive). This table has the TOTAL count of staff. For attendance calculations: JOIN with tbl_attendance_staff to get present staff, use LEFT JOIN to identify absent staff (where attendance record is NULL).';
+
+-- IMPORTANT RELATIONSHIP NOTES FOR AI QUERIES:
+-- 1. ATTENDANCE CALCULATION: tbl_attendance_staff ONLY contains records for staff who punched in. Absent staff have NO records.
+-- 2. TOTAL STAFF COUNT: Use tbl_staff WHERE s_status = 1 (active staff only)
+-- 3. FACULTY vs MANAGEMENT: Use tbl_staff.s_category_id = 2 for faculty, = 1 for management
+-- 4. CAMPUS RELATIONSHIP: tbl_staff.s_camp_id links to tbl_campuses.camp_no
+-- 5. ATTENDANCE JOIN: tbl_staff.s_no = tbl_attendance_staff.att_sta_id
+-- 6. ABSENT STAFF QUERY: LEFT JOIN tbl_staff s LEFT JOIN tbl_attendance_staff a ON s.s_no = a.att_sta_id WHERE a.att_sta_id IS NULL
+-- 7. PRESENT STAFF QUERY: INNER JOIN tbl_staff s INNER JOIN tbl_attendance_staff a ON s.s_no = a.att_sta_id
+-- 8. ATTENDANCE RATE: (COUNT present staff / COUNT total staff) * 100
+-- 9. DATE FILTERING: Use DATE(att_sta_dt_in) = 'YYYY-MM-DD' for specific date attendance
+-- 10. CAMPUS FILTERING: Filter on tbl_staff.s_camp_id or join with tbl_campuses for campus name lookups
+
+SET FOREIGN_KEY_CHECKS = 1;
 
 -- ----------------------------
 -- Table structure for tbl_staff_basic
