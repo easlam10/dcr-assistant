@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
-import {
-  generateResponse,
-  checkDatabaseConnection,
-  readSQLFile,
-  parseSQLFile,
-} from "@/lib/gemini";
+import { analyzeSchemaForQuery } from "@/lib/schemaAnalyzer";
+import { generateSQLQuery, executeSQLQuerySafely } from "@/lib/queryBuilder";
+import { generateNaturalLanguageResponse } from "@/lib/responseGenerator";
+import { query } from "@/lib/db";
 
 export async function POST(request) {
   try {
-    const { message, sqlFilePath, mode = "direct" } = await request.json();
+    const { message, mode = "execute" } = await request.json();
 
     if (!message || typeof message !== "string") {
       return NextResponse.json(
@@ -17,52 +15,80 @@ export async function POST(request) {
       );
     }
 
-    if (!sqlFilePath) {
+    // Check database connection
+    try {
+      await query("SELECT 1");
+    } catch (dbError) {
       return NextResponse.json(
-        { error: "SQL file path is required" },
-        { status: 400 }
+        {
+          error: "Database connection required for SQL analysis",
+          details: dbError.message,
+        },
+        { status: 503 }
       );
     }
 
-    // Read and validate SQL file
-    const sqlContent = readSQLFile(sqlFilePath);
-    if (!sqlContent) {
+    // Step 1: Analyze schema with Gemini
+    console.log("🔍 Step 1: Analyzing schema...");
+    const schemaAnalysis = await analyzeSchemaForQuery(message);
+    
+    if (!schemaAnalysis.success) {
       return NextResponse.json(
-        { error: "Could not read the SQL file. Please check the file path." },
-        { status: 404 }
+        { error: `Schema analysis failed: ${schemaAnalysis.reason}` },
+        { status: 500 }
       );
     }
-
-    // Parse SQL file to get structure info
-    const { tableStructure, sampleData } = parseSQLFile(sqlContent);
-
-    // If SQL execution mode is requested, check database connection
+    
+    // Step 2: Generate SQL query with GPT
+    console.log("🔍 Step 2: Generating SQL query...");
+    const sqlGenerationResult = await generateSQLQuery(
+      message,
+      schemaAnalysis.schemaAnalysis,
+      null
+    );
+    
+    if (!sqlGenerationResult.success) {
+      return NextResponse.json(
+        { error: `SQL generation failed: ${sqlGenerationResult.reason}` },
+        { status: 500 }
+      );
+    }
+    
+    // Step 3: Execute SQL query if mode is execute
+    let executionResult = null;
     if (mode === "execute") {
-      const dbStatus = await checkDatabaseConnection();
-      if (!dbStatus.connected) {
+      console.log("🔍 Step 3: Executing SQL query...");
+      executionResult = await executeSQLQuerySafely(sqlGenerationResult.query);
+      
+      if (!executionResult.success) {
         return NextResponse.json(
-          {
-            error: "Database connection required for SQL execution mode",
-            details: dbStatus.message,
-            suggestion:
-              "Use mode 'direct' for file analysis without database connection",
-          },
-          { status: 503 }
+          { error: `Query execution failed: ${executionResult.reason}` },
+          { status: 500 }
         );
       }
     }
-
-    // Generate AI response
-    const aiResponse = await generateResponse(message, [], sqlFilePath, mode);
+    
+    // Step 4: Generate natural language response with Gemini if we have results
+    let naturalLanguageResponse = null;
+    if (executionResult) {
+      console.log("🔍 Step 4: Generating natural language response...");
+      naturalLanguageResponse = await generateNaturalLanguageResponse(
+        message,
+        executionResult.query,
+        executionResult,
+        null
+      );
+    }
 
     return NextResponse.json({
-      response: aiResponse,
+      response: naturalLanguageResponse || "Query generated but not executed",
+      sql: sqlGenerationResult.query,
       timestamp: new Date().toISOString(),
       mode: mode,
-      sqlFile: sqlFilePath,
-      tableStructure: tableStructure ? "Available" : "Not found",
-      sampleData: sampleData ? "Available" : "Not found",
-      fileSize: sqlContent.length,
+      results: executionResult ? executionResult.results : null,
+      rowCount: executionResult ? executionResult.rowCount : 0,
+      relevantTables: schemaAnalysis.schemaAnalysis.relevantTables.map(t => t.name),
+      relevantRelationships: schemaAnalysis.schemaAnalysis.relationships.length
     });
   } catch (error) {
     console.error("SQL Analysis API error:", error);
@@ -75,40 +101,29 @@ export async function POST(request) {
 
 export async function GET(request) {
   try {
-    // Return information about available SQL files
-    const { searchParams } = new URL(request.url);
-    const sqlFilePath = searchParams.get("file");
-
-    if (sqlFilePath) {
-      const sqlContent = readSQLFile(sqlFilePath);
-      if (!sqlContent) {
-        return NextResponse.json(
-          { error: "SQL file not found" },
-          { status: 404 }
-        );
-      }
-
-      const { tableStructure, sampleData } = parseSQLFile(sqlContent);
-
+    // Return information about the SQL schema file
+    const fs = require('fs');
+    const path = require('path');
+    
+    const sqlFilePath = path.join(process.cwd(), "Selected for DCR.sql");
+    
+    try {
+      const stats = fs.statSync(sqlFilePath);
+      
       return NextResponse.json({
-        file: sqlFilePath,
-        size: sqlContent.length,
-        hasTableStructure: !!tableStructure,
-        hasSampleData: !!sampleData,
-        preview:
-          sqlContent.substring(0, 500) + (sqlContent.length > 500 ? "..." : ""),
+        file: "Selected for DCR.sql",
+        size: stats.size,
+        lastModified: stats.mtime,
+        status: "available",
+        message: "Use POST to analyze SQL queries"
       });
+    } catch (fsError) {
+      return NextResponse.json({
+        error: "SQL schema file not found",
+        details: fsError.message,
+        status: "unavailable"
+      }, { status: 404 });
     }
-
-    // Return list of available SQL files
-    return NextResponse.json({
-      availableFiles: [
-        "Sample-SQL-File-100-Rows.sql",
-        "DCR with Data.sql",
-        "Selected for DCR.sql",
-      ],
-      message: "Use ?file=filename to get specific file info",
-    });
   } catch (error) {
     console.error("SQL Analysis GET error:", error);
     return NextResponse.json(

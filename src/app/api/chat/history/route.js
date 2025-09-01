@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { getChatHistory } from "@/lib/openai";
+import { conversationManager } from "@/lib/conversationManager";
 
 export async function GET() {
   try {
     console.log("🚀 Chat history API endpoint called");
     
     // Get chat history from MongoDB (limit to 10 most recent)
-    const chats = await getChatHistory(10);
+    const chats = await conversationManager.getChatHistory(10);
     
     return NextResponse.json({
       chats,

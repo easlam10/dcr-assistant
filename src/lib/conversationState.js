@@ -194,5 +194,8 @@ export class ConversationState {
   }
 }
 
-// Global conversation state instance
-export const conversationState = new ConversationState();
+// Create a global conversation state instance
+const conversationStateInstance = new ConversationState();
+
+// Export both the class and the instance
+export { conversationStateInstance as conversationState };

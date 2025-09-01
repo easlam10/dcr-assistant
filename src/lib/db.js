@@ -114,3 +114,27 @@ export async function searchDatabase(searchTerm) {
     return [];
   }
 }
+
+/**
+ * Check database connection and return status
+ * @returns {Promise<Object>} Connection status
+ */
+export async function checkDatabaseConnection() {
+  try {
+    console.log("🔌 Checking database connection...");
+    const connection = await getConnection();
+    await connection.execute("SELECT 1");
+    console.log("✅ Database connection successful");
+    return {
+      connected: true,
+      message: "Database connection successful",
+    };
+  } catch (error) {
+    console.error("❌ Database connection failed:", error);
+    return {
+      connected: false,
+      message: `Database connection failed: ${error.message}`,
+      error: error,
+    };
+  }
+}

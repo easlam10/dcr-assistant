@@ -1,0 +1,30 @@
+Meta Description for tbl_campuses
+Table Purpose: This is a reference table containing all the campuses/branches of the institution. It stores the location, contact information, management details, and operational configuration for each campus.
+
+Column Semantics & Description:
+
+camp_no: Primary key. The unique internal identifier for a campus.
+
+camp_id: A short code or acronym for the campus (e.g., "KCO", "LHR GC1 207").
+
+camp_title: The full name of the campus.
+
+camp_address, camp_city, camp_country: The physical location of the campus.
+
+camp_manager_id, camp_amanager_id: References to the staff members who are the manager and assistant manager of the campus.
+
+camp_contact1, camp_email: Primary contact number and email address for the campus.
+
+camp_type: Categorizes the campus (e.g., 1=ET, 3=School, 4=College). Defines the type of education provided.
+
+camp_zone_id (FK -> tbl_zones:zone_id): The geographical zone the campus belongs to for administrative purposes.
+
+camp_gender: Indicates if the campus is for "BOYS", "GIRLS", or is "MIXED".
+
+camp_sms_quota, camp_sms_quota_remaining: Manages the SMS quota for the campus to send notifications to parents/students.
+
+Relationships:
+
+tbl_zones (via camp_zone_id)
+
+tbl_staff (via camp_manager_id, camp_amanager_id)

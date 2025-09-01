@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
 import {
-  generateResponse,
-  checkDatabaseConnection,
-  conversationState,
-  getChatHistory
-} from "@/lib/openai";
+  initialize,
+  processMessage,
+  listSessions,
+  getConversationHistory,
+} from "@/lib/sqlProcessor";
+import { checkDatabaseConnection } from "@/lib/db";
+
+// Initialize the system when the module is loaded
+initialize().catch((error) => {
+  console.error(
+    `❌ Error initializing intelligent SQL system: ${error.message}`
+  );
+});
 
 export async function POST(request) {
   try {
@@ -39,44 +47,60 @@ export async function POST(request) {
     }
     console.log("✅ Database connection verified");
 
-    // Generate AI response using the SQL file and executing queries
-    console.log("🤖 Starting AI response generation...");
-    const aiResponse = await generateResponse(message);
-    console.log("✅ AI response generated successfully");
+    // Process the message using the intelligent SQL system
+    console.log("🤖 Processing message with intelligent SQL system...");
+    const result = await processMessage(message, conversationId);
+    console.log("✅ Message processed successfully");
 
-    // Get current conversation state for response metadata
-    const currentContext = conversationState.getContextForPrompt();
-    const conversationSummary = conversationState.getConversationSummary();
-
-    // Prepare response metadata
-    const responseMetadata = {
-      conversationId: conversationId || `conv_${Date.now()}`,
+    // Prepare response metadata from the result
+    const responseMetadata = result.metadata || {
+      conversationId: result.conversationId || conversationId,
       timestamp: new Date().toISOString(),
-      mode: "execute",
-      sqlFileUsed: true,
-      contextUsed: currentContext.lastQuery ? true : false,
-      entitiesTracked: Object.keys(currentContext.entities || {}),
-      conversationLength: currentContext.recentMessages?.length || 0,
-      lastQueryPurpose: currentContext.lastQueryPurpose || null,
-      conversationSummary: conversationSummary,
+      mode: "sql",
+      cached: false,
+      contextUsed: false,
+      entitiesTracked: [],
+      conversationLength: 0,
+      rowCount: 0,
     };
 
     console.log("📊 Response metadata:", responseMetadata);
     console.log("📤 Sending response to client");
 
     return NextResponse.json({
-      response: aiResponse,
+      response: result.response,
       metadata: responseMetadata,
-      conversationContext: currentContext.conversationContext || null,
       timestamp: new Date().toISOString(),
-      mode: "execute",
-      sqlFileUsed: true,
+      mode: "sql",
     });
   } catch (error) {
     console.error("❌ Chat API error:", error);
     console.error("🔍 Error stack:", error.stack);
     return NextResponse.json(
       { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
+
+// GET handler for listing sessions
+export async function GET(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const limit = parseInt(searchParams.get("limit") || "10", 10);
+
+    // Get all sessions
+    const sessions = await listSessions(limit);
+
+    return NextResponse.json({
+      sessions,
+      count: sessions.length,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error("❌ Error listing sessions:", error);
+    return NextResponse.json(
+      { error: "Failed to list sessions" },
       { status: 500 }
     );
   }

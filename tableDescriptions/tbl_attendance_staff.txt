@@ -1,0 +1,28 @@
+Meta Description for tbl_attendance_staff
+Table Purpose: This table tracks the attendance records for staff members. It logs clock-in and clock-out events, including timestamps, location (via terminal IP), and type of entry (e.g., biometric, automated). It also manages deductions and remarks related to attendance from various departments (CM, HR).
+
+Column Semantics & Description:
+
+att_sta_no: Primary key. Unique record identifier for a staff attendance event.
+
+att_sta_u_no (FK -> tbl_users:u_no?): Likely links to the user account of the staff member.
+
+att_sta_s_no (FK -> tbl_staff:s_id?): Likely links to the main staff record.
+
+att_sta_type_in, att_sta_type_out: The method of clock-in/out (e.g., "Automated", "Biometric").
+
+att_sta_dt_in, att_sta_dt_out: The precise datetime of clock-in and clock-out.
+
+att_sta_ter_ip_in, att_sta_ter_ip_out: The IP address of the terminal used to mark attendance, indicating the location.
+
+att_sta_status: The status of the attendance record (e.g., Present, Late, Absent - inferred from deductions).
+
+att_sta_cm_deduct, att_sta_hr_deduct: Deductions applied by Campus Management (CM) or Human Resources (HR) for late coming or early going.
+
+att_sta_cm_remarks, att_sta_hr_remarks: Explanatory remarks from CM or HR regarding the attendance record or deductions.
+
+Relationships:
+
+tbl_staff (via att_sta_s_no or att_sta_u_no)
+
+tbl_users (via att_sta_u_no)

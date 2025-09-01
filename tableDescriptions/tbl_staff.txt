@@ -1,0 +1,46 @@
+Meta Description for tbl_staff
+Table Purpose: The master table for all staff members, including both faculty and management personnel. It contains comprehensive employment, personal, professional, and financial details.
+
+Column Semantics & Description:
+
+s_id: Primary key. The unique internal identifier for a staff member.
+
+u_no (FK -> tbl_users:u_no): Links to the staff member's system user account for login permissions.
+
+s_f_name, s_l_name, s_father_name: The staff member's first name, last name, and father's name.
+
+s_dob, s_gender: Personal details.
+
+s_doj: The date of joining the institution.
+
+s_category_id: Classifies the staff role (e.g., 1:Management, 2:Faculty).
+
+s_desig_id (FK -> tbl_designations:desig_no): The staff member's job title/designation.
+
+s_camp_id: The primary campus where the staff member is based.
+
+s_cnic, s_phone1, s_email1: National ID, primary phone number, and primary email address.
+
+s_job_status: Employment type (e.g., "FULL TIME", "PART TIME").
+
+s_start_time, s_end_time: The staff member's scheduled working hours.
+
+s_status: Current employment status (e.g., 1:Active).
+
+s_subject1, s_subject2 (FK -> tbl_subjects:sub_id): For faculty, these columns define the subjects they are qualified to teach.
+
+s_salary: The base salary of the staff member.
+
+s_supervisor_id: Links to another staff member who is their direct supervisor/manager.
+
+Relationships:
+
+tbl_users (via u_no)
+
+tbl_designations (via s_desig_id)
+
+tbl_campuses (via s_camp_id)
+
+tbl_subjects (via s_subject1, s_subject2, etc.)
+
+tbl_staff (self-referencing via s_supervisor_id)

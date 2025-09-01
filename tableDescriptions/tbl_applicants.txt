@@ -1,0 +1,64 @@
+Meta Description for tbl_applicants
+Table Purpose: This is the core table for storing information about all student applicants. It manages the entire applicant lifecycle, from initial inquiry and application to admission, enrollment status, and academic history. It contains comprehensive personal, academic, contact, and demographic data.
+
+Column Semantics & Description:
+
+a_no: Primary key. The unique internal identifier for each applicant.
+
+a_reg: The applicant's registration number, often following a specific format (e.g., campus-session-id).
+
+a_campus_id (Foreign Key -> tbl_campuses:camp_no): The campus where the applicant applied or is enrolled.
+
+a_doa: The date of application submission.
+
+a_session_id: The academic session (e.g., 2021, 2022) the applicant applied for.
+
+a_program_id (FK -> tbl_programs:p_id): The academic program (e.g., FSc, ICS) the applicant is interested in.
+
+a_discipline_id (FK -> tbl_discipline:discipline_id): The main discipline or field of study (e.g., Pre-Medical, Pre-Engineering).
+
+a_discipline_sid (FK -> tbl_discipline_sub:discipline_sid): A sub-discipline or specialization within the main discipline.
+
+a_name: The full name of the applicant.
+
+a_fname: The father's name of the applicant.
+
+a_gender: The gender of the applicant (MALE/FEMALE).
+
+a_dob: The applicant's date of birth.
+
+a_cnic, a_fcnic: The CNIC numbers of the applicant and their father.
+
+a_nationality: The applicant's nationality (e.g., PAKISTAN).
+
+a_caddress, a_ccity, a_paddress, a_pcity: Current and permanent address details.
+
+a_mcontact, a_fcontact, a_email: Mobile contact number, father's contact number, and email address. Crucial for communication.
+
+a_current_school: The name of the school the applicant last attended.
+
+Marks Columns (a_total_marks, a_obtained_marks, a_total_phy, a_obtained_phy, etc.): A detailed breakdown of the applicant's academic marks in various subjects (Physics, Chemistry, Biology, Math, etc.) from their previous institution.
+
+a_status: The current status of the application (e.g., 1:active, 2:left, 3:struck-off).
+
+is_inquiry, is_admission: Boolean flags indicating if the record started as an inquiry and if it has been converted to a full admission.
+
+is_transfer, transfer_type: Flags and type indicating if the student is transferring in or out of the campus.
+
+created_by (FK -> tbl_users:u_no): The system user who created the applicant record.
+
+Relationships:
+
+tbl_campuses (via a_campus_id)
+
+tbl_programs (via a_program_id)
+
+tbl_discipline (via a_discipline_id)
+
+tbl_discipline_sub (via a_discipline_sid)
+
+tbl_users (via created_by)
+
+tbl_admission_type (via adm_id)
+
+tbl_projects (via project_id)

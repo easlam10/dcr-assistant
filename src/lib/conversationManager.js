@@ -1,7 +1,7 @@
 // Conversation Manager Utility
 // Handles conversation persistence, session management, and advanced context handling
 
-import { conversationState } from './conversationState.js';
+// Note: We'll handle conversationState internally to avoid circular dependencies
 
 export class ConversationManager {
   constructor() {
@@ -14,9 +14,6 @@ export class ConversationManager {
   createSession(sessionId = null) {
     const id = sessionId || `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     
-    // Reset conversation state for new session
-    conversationState.reset();
-    
     // Store session
     this.sessions.set(id, {
       id,
@@ -25,7 +22,8 @@ export class ConversationManager {
       messageCount: 0,
       context: null,
       entities: new Map(),
-      queries: []
+      queries: [],
+      messages: []
     });
     
     this.activeSessionId = id;
@@ -41,18 +39,8 @@ export class ConversationManager {
       return this.createSession(sessionId);
     }
 
-    // Load session data into conversation state
-    const session = this.sessions.get(sessionId);
+    // Set active session
     this.activeSessionId = sessionId;
-    
-    // Restore conversation state from session
-    conversationState.messages = session.messages || [];
-    conversationState.entities = session.entities || new Map();
-    conversationState.lastQuery = session.lastQuery || null;
-    conversationState.lastQueryResults = session.lastResults || null;
-    conversationState.lastQueryPurpose = session.lastQueryPurpose || null;
-    conversationState.conversationContext = session.context || null;
-    
     console.log(`🔄 Switched to session: ${sessionId}`);
     return sessionId;
   }
@@ -77,12 +65,8 @@ export class ConversationManager {
     // Update session data
     session.lastActivity = new Date().toISOString();
     session.messageCount += 2; // User message + AI response
-    session.context = conversationState.conversationContext;
-    session.entities = new Map(conversationState.entities);
-    session.lastQuery = conversationState.lastQuery;
-    session.lastResults = conversationState.lastQueryResults;
-    session.lastQueryPurpose = conversationState.lastQueryPurpose;
-
+    session.context = metadata.context || session.context;
+    
     // Store message in session
     if (!session.messages) session.messages = [];
     session.messages.push({
@@ -155,6 +139,86 @@ export class ConversationManager {
     return sessionList.sort((a, b) => 
       new Date(b.lastActivity) - new Date(a.lastActivity)
     );
+  }
+  
+  // Get chat history for UI display
+  async getChatHistory(limit = 10) {
+    try {
+      console.log(`🔍 Getting chat history (limit: ${limit})`);
+      
+      // Get session list
+      const sessions = this.listSessions();
+      
+      // Convert to chat format for UI
+      const chats = sessions.slice(0, limit).map(session => {
+        const firstMessage = session.messageCount > 0 && session.messages && session.messages.length > 0 
+          ? session.messages[0].content 
+          : null;
+          
+        return {
+          conversationId: session.id,
+          title: firstMessage ? firstMessage.substring(0, 30) + (firstMessage.length > 30 ? '...' : '') : `Chat ${session.id}`,
+          timestamp: session.lastActivity,
+          messageCount: session.messageCount,
+          message: firstMessage
+        };
+      });
+      
+      console.log(`✅ Found ${chats.length} chats in memory`);
+      return chats;
+    } catch (error) {
+      console.error(`❌ Error getting chat history: ${error.message}`);
+      return [];
+    }
+  }
+  
+  // Get conversation messages for a specific conversation
+  async getConversationMessages(conversationId) {
+    try {
+      console.log(`🔍 Getting messages for conversation: ${conversationId}`);
+      
+      if (!this.sessions.has(conversationId)) {
+        console.log(`❌ Conversation ${conversationId} not found`);
+        return [];
+      }
+      
+      const session = this.sessions.get(conversationId);
+      
+      if (!session.messages || session.messages.length === 0) {
+        console.log(`❌ No messages found for conversation ${conversationId}`);
+        return [];
+      }
+      
+      console.log(`✅ Found ${session.messages.length} messages for conversation ${conversationId}`);
+      return session.messages;
+    } catch (error) {
+      console.error(`❌ Error getting conversation messages: ${error.message}`);
+      return [];
+    }
+  }
+  
+  // Save a chat message
+  async saveChat(conversationId, message, response, metadata = {}) {
+    try {
+      console.log(`💾 Saving chat for conversation: ${conversationId}`);
+      
+      // Create or get session
+      let session = this.sessions.get(conversationId);
+      if (!session) {
+        console.log(`❌ Session ${conversationId} not found, creating new one`);
+        this.createSession(conversationId);
+        session = this.sessions.get(conversationId);
+      }
+      
+      // Update session with message
+      this.updateSession(message, response, metadata);
+      
+      console.log(`✅ Chat saved successfully for conversation ${conversationId}`);
+      return true;
+    } catch (error) {
+      console.error(`❌ Error saving chat: ${error.message}`);
+      return false;
+    }
   }
 
   // Delete a session
@@ -286,15 +350,17 @@ export class ConversationManager {
   resetAllSessions() {
     this.sessions.clear();
     this.activeSessionId = null;
-    conversationState.reset();
     console.log("🔄 Reset all conversation sessions");
   }
 }
 
-// Global conversation manager instance
-export const conversationManager = new ConversationManager();
+// Create a global conversation manager instance
+const conversationManagerInstance = new ConversationManager();
 
 // Auto-cleanup every hour
 setInterval(() => {
-  conversationManager.cleanupOldSessions();
+  conversationManagerInstance.cleanupOldSessions();
 }, 60 * 60 * 1000);
+
+// Export both the class and the instance
+export { conversationManagerInstance as conversationManager };

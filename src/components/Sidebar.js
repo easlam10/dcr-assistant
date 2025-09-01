@@ -60,11 +60,11 @@ export default function Sidebar({
               {chats.length > 0 ? (
                 chats.map((chat) => (
                   <button
-                    key={chat.id}
-                    onClick={() => onSelectChat(chat.id)}
+                    key={chat.conversationId || chat.id}
+                    onClick={() => onSelectChat(chat.conversationId || chat.id)}
                     className={cn(
                       "w-full text-left p-3 rounded-lg flex items-center gap-3 transition-colors",
-                      currentChatId === chat.id
+                      currentChatId === (chat.conversationId || chat.id)
                         ? "bg-blue-100 text-blue-600"
                         : "text-gray-600 hover:bg-gray-100",
                       isCollapsed ? "justify-center" : ""
@@ -73,7 +73,7 @@ export default function Sidebar({
                     <MessageCircle className="w-4 h-4 flex-shrink-0" />
                     {!isCollapsed && (
                       <span className="truncate">
-                        {chat.title || chat.message?.substring(0, 20) || `Chat ${chat.id}`}
+                        {chat.title || chat.message?.substring(0, 20) || `Chat ${chat.conversationId || chat.id}`}
                       </span>
                     )}
                   </button>

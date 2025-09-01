@@ -1,0 +1,18 @@
+Meta Description for tbl_designations
+Table Purpose: A simple reference lookup table that defines all possible job titles and designations within the organization (e.g., "Managing Director", "Chief Internal Auditor", "Physics Teacher").
+
+Column Semantics & Description:
+
+desig_no: Primary key. Unique identifier for a designation.
+
+desig_id: A potential alternative ID or code for the designation.
+
+desig_short_name: The abbreviated title (e.g., "MD").
+
+desig_long_name: The full, formal job title.
+
+desig_description: A more detailed description of the role's responsibilities.
+
+desig_status: Indicates if the designation is active (1) or inactive.
+
+desig_camp_id: Possibly links designations to specific campuses, though '1' might be a global/default value.
