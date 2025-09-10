@@ -1,0 +1,33 @@
+Meta Description for tbl_program_type
+Table Purpose: This is a reference table that defines the different categories or classifications of academic programs offered by the institution. It serves as a high-level program taxonomy, distinguishing between core offerings like "Academy" programs and specialized offerings like "Entry Test" preparation courses. This classification helps in organizing programs, applying business rules, and generating reports based on program types.
+
+Column Semantics & Description:
+
+pt_id: Primary key. The unique internal identifier for each program type.
+
+pt_title: The descriptive name of the program type (e.g., 'Entry Test', 'Academy').
+
+pt_status: A boolean flag indicating whether the program type is currently active and available for use.
+
+created_on: The timestamp when this program type record was created.
+
+Administrative Fields:
+
+pt_status, created_on
+
+Relationships:
+
+tbl_programs (via pt_id)
+
+Used by program management, reporting, and system configuration modules.
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_program_type`;
+CREATE TABLE `tbl_program_type`  (
+  `pt_id` int NOT NULL AUTO_INCREMENT,
+  `pt_title` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `pt_status` tinyint(1) NOT NULL DEFAULT 1,
+  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`pt_id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;

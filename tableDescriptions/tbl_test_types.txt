@@ -1,0 +1,43 @@
+Meta Description for tbl_test_types
+Table Purpose: This is a simple reference table that defines the different categories of assessments used within the institution (e.g., 'UNIT', 'MOCK', 'FINAL'). It standardizes the naming and total marks for each assessment type across the system, ensuring consistency in configuration and reporting.
+
+Column Semantics & Description:
+
+test_type_id: Primary key. The unique identifier for each test type.
+
+test_type_project_id (FK -> tbl_projects:project_id): Links to the project that uses this test type.
+
+test_type_title: The name of the test type (e.g., 'UNIT').
+
+test_type_total_marks: The default total marks for this type of test.
+
+test_display_order: Controls the order in which types are displayed in lists.
+
+test_type_status: The active status of the test type.
+
+test_type_created_on, test_type_created_by: Audit fields.
+
+Administrative Fields:
+
+test_type_status, test_type_created_on, test_type_created_by
+
+Relationships:
+
+tbl_projects (via test_type_project_id)
+
+Used by test configuration, the grade entry system (tbl_test_students), and academic reporting.
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_test_types`;
+CREATE TABLE `tbl_test_types`  (
+  `test_type_id` int NOT NULL AUTO_INCREMENT,
+  `test_type_project_id` int NULL DEFAULT 0,
+  `test_type_title` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `test_type_total_marks` int NULL DEFAULT 0,
+  `test_display_order` smallint NULL DEFAULT 0,
+  `test_type_status` tinyint(1) NULL DEFAULT 1,
+  `test_type_created_by` int NULL DEFAULT 0,
+  `test_type_created_on` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`test_type_id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 17 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci;

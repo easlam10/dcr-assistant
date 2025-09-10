@@ -1,0 +1,35 @@
+Meta Description for tbl_fee_heads
+Table Purpose: This is a master reference table that defines the standardized fee categories and types used throughout the institution's fee structure. It establishes the fundamental fee components like "Admission Fee" and "Misc. Fee" that form the building blocks of comprehensive fee structures. This table ensures consistency in fee categorization across all programs, campuses, and academic levels.
+Column Semantics & Description:
+
+fh_id: Primary key. The unique internal identifier for each fee head category.
+fh_title: The official name of the fee category (e.g., "Admission Fee", "Misc. Fee" in samples).
+fh_amount: Default or base amount for this fee head (0 in samples, suggesting amounts are set contextually).
+fh_order: Display sequence number for organizing fee heads in lists and forms (1, 2 in samples).
+fh_status: Boolean flag indicating whether this fee head is currently active (1) or inactive (0).
+p_id, pt_id: Foreign keys likely linking to programs or program types for contextualized fee heads.
+created_on: Timestamp indicating when this fee head was created in the system.
+
+Relationships:
+
+tbl_programs or tbl_program_type (via p_id, pt_id)
+tbl_fee_structure (via fs_fee_head_id)
+Used across all fee calculation and collection tables
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_fee_heads`;
+CREATE TABLE `tbl_fee_heads`  (
+  `fh_id` int NOT NULL AUTO_INCREMENT,
+  `fh_title` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `fh_amount` int NOT NULL DEFAULT 0,
+  `fh_order` int NOT NULL DEFAULT 1 COMMENT 'Integer value to display order of Fee heads (in groups), accepts duplicates',
+  `fh_status` tinyint(1) NOT NULL DEFAULT 1,
+  `p_id` int NOT NULL DEFAULT 0,
+  `pt_id` int NOT NULL DEFAULT 0,
+  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`fh_id`) USING BTREE,
+  INDEX `fh_order`(`fh_order` ASC) USING BTREE,
+  INDEX `p_id`(`p_id` ASC) USING BTREE,
+  INDEX `pt_id`(`pt_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 45 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;

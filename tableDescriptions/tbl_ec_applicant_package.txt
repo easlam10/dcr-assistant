@@ -1,0 +1,126 @@
+Meta Description for tbl_ec_applicant_package
+Table Purpose: This is a comprehensive fee package management table specifically designed for EC (Early Childhood/Elementary Courses) programs. It maintains detailed fee structures, discount schemes, and financial packages for applicants, including admission fees, tuition fees, AC charges, and various discount mechanisms. The table tracks the complete financial lifecycle of students from admission through their academic journey, with support for complex discount calculations and package customizations.
+Column Semantics & Description:
+
+pkg_id: Primary key. The unique internal identifier for each fee package record.
+pkg_a_no (Foreign Key -> tbl_applicants:a_no): Links to the specific applicant this fee package belongs to.
+pkg_reg: The applicant's registration number for quick reference and reporting.
+pkg_sec_s_id: Section-specific identifier for the student.
+pkg_name: The full name of the student (e.g., "EEMAN ALI", "SAAD ABDULLAH").
+Geographic and Academic Context:
+
+pkg_campus: Campus identifier where the student is enrolled
+pkg_camp_region, pkg_camp_zone_id: Regional and zonal classification for the campus
+pkg_project_id, pkg_program, pkg_class, pkg_discipline: Academic pathway identifiers
+pkg_section_no, pkg_roll_no: Class section and roll number assignments
+
+
+Date Management:
+
+pkg_adm_date: Date of admission (e.g., "2024-08-21")
+pkg_section_start_date: When the section/class started (e.g., "2024-08-01")
+pkg_sec_ac_start_date, pkg_sec_ac_end_date: Academic session start and end dates
+
+
+Fee Structure (Sample: Student 1 - Total 14650, Student 2 - Total 13150):
+
+pkg_adm_fee: One-time admission fee (1500 in samples)
+pkg_base_fee: Base monthly fee (1500 in samples)
+pkg_tuition_fee: Tuition charges (11000 and 9500 in samples)
+pkg_ac_fee: Air conditioning charges (650 in samples)
+pkg_full_fee: Total fee before discounts
+
+
+Discount Management:
+
+pkg_disc_type: Type of discount applied ("Percentage" in samples)
+pkg_discount_percentage: Discount rate (15% and 20% in samples)
+pkg_disc_reason: Reason for discount ("CAMPUS MANAGER" in samples)
+Individual discount amounts for each fee component
+pkg_full_discount: Total discount amount applied
+
+
+Final Calculations:
+
+pkg_final_fee: Net fee after all discounts
+pkg_applicant_final_fee_package: Student's final fee package amount
+pkg_current_balance: Outstanding balance
+
+
+Status Tracking:
+
+applicant_status: Current status of the student
+tbl_applicant_status_left_id, applicant_status_left_date: Leave tracking
+tbl_applicant_status_rejoin_id, applicant_status_rejoin_date: Rejoin tracking
+balance_flag: Indicates balance status (2 = has balance in samples)
+
+
+request_form: Type of form used ("Admission Form" in samples)
+
+Relationships:
+
+tbl_applicants (via pkg_a_no)
+tbl_campuses (via pkg_campus)
+Academic structure tables (programs, disciplines, etc.)
+tbl_users (via pkg_created_by, pkg_updated_by)
+
+
+Schema:
+
+-- ----------------------------
+-- Table structure for tbl_ec_applicant_package
+-- ----------------------------
+DROP TABLE IF EXISTS `tbl_ec_applicant_package`;
+CREATE TABLE `tbl_ec_applicant_package`  (
+  `pkg_id` int NOT NULL AUTO_INCREMENT,
+  `pkg_a_no` int NULL DEFAULT NULL,
+  `pkg_reg` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `pkg_sec_s_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `pkg_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `pkg_campus` int NULL DEFAULT 0,
+  `pkg_camp_region` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0',
+  `pkg_camp_zone_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0',
+  `pkg_project_id` int NULL DEFAULT 0,
+  `pkg_program` int NULL DEFAULT 0,
+  `pkg_class` int NULL DEFAULT 0,
+  `pkg_discipline` int NULL DEFAULT 0,
+  `pkg_section_no` int NULL DEFAULT 0,
+  `pkg_roll_no` int NULL DEFAULT 0,
+  `pkg_adm_date` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `pkg_section_start_date` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `pkg_sec_ac_start_date` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `pkg_sec_ac_end_date` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `pkg_adm_month` int NULL DEFAULT 0,
+  `pkg_adm_fee` int NULL DEFAULT 0,
+  `pkg_base_fee` int NULL DEFAULT 0,
+  `pkg_tuition_fee` int NULL DEFAULT NULL,
+  `pkg_ac_fee` int NULL DEFAULT 0,
+  `pkg_full_fee` int NULL DEFAULT 0,
+  `pkg_full_fee_without_adm_fee` int NULL DEFAULT 0,
+  `pkg_disc_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `pkg_discount_percentage` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0',
+  `pkg_disc_id` int NULL DEFAULT NULL,
+  `pkg_disc_reason` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `pkg_adm_fee_discount` int NULL DEFAULT 0,
+  `pkg_base_fee_discount` int NULL DEFAULT 0,
+  `pkg_ac_fee_discount` int NULL DEFAULT 0,
+  `pkg_tuition_fee_discount` int NULL DEFAULT 0,
+  `pkg_full_discount` int NULL DEFAULT 0,
+  `pkg_full_discount_without_adm_discount` int NULL DEFAULT 0,
+  `pkg_final_fee` int NULL DEFAULT 0,
+  `pkg_applicant_final_fee_package` int NULL DEFAULT 0,
+  `pkg_current_balance` int NULL DEFAULT 0,
+  `pkg_status` tinyint NULL DEFAULT 1,
+  `applicant_status` tinyint(1) UNSIGNED ZEROFILL NULL DEFAULT 1,
+  `tbl_applicant_status_left_id` int NULL DEFAULT 0,
+  `applicant_status_left_date` datetime NULL DEFAULT NULL,
+  `tbl_applicant_status_rejoin_id` int NULL DEFAULT 0,
+  `applicant_status_rejoin_date` datetime NULL DEFAULT NULL,
+  `request_form` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `pkg_created_on` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+  `pkg_created_by` int NULL DEFAULT 0,
+  `pkg_updated_by` int NULL DEFAULT 0,
+  `pkg_updated_on` datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  `balance_flag` tinyint NULL DEFAULT 0,
+  PRIMARY KEY (`pkg_id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 94608 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci;

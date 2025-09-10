@@ -26,3 +26,62 @@ Relationships:
 tbl_staff (via att_sta_s_no or att_sta_u_no)
 
 tbl_users (via att_sta_u_no)
+
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_attendance_staff`; 
+CREATE TABLE `tbl_attendance_staff`  (
+  `att_sta_no` bigint NOT NULL AUTO_INCREMENT COMMENT 'Unique attendance record ID',
+  `att_sta_u_no` int NULL DEFAULT 0 COMMENT 'User ID from tbl_users (optional, for system users)',
+  `att_sta_s_no` int NULL DEFAULT 0 COMMENT 'Staff ID from tbl_staff (s_no) - links to staff record',
+  `att_sta_id` int NOT NULL DEFAULT 0 COMMENT 'Staff ID from tbl_staff (s_no) - PRIMARY KEY for attendance tracking',
+  `att_sta_type_in` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'Automated' COMMENT 'Entry type: Automated, Manual, etc.',
+  `att_sta_camp_id_in` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Campus ID where staff punched in',
+  `att_sta_ter_ip_in` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Terminal IP address for punch-in',
+  `att_sta_dt_in` datetime NULL DEFAULT NULL COMMENT 'Date and time when staff punched IN (NULL = absent)',
+  `att_sta_sensor_in` int NULL DEFAULT 0 COMMENT 'Sensor ID used for punch-in',
+  `att_sta_type_out` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'Automated' COMMENT 'Exit type: Automated, Manual, etc.',
+  `att_sta_camp_id_out` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Campus ID where staff punched out',
+  `att_sta_ter_ip_out` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Terminal IP address for punch-out',
+  `att_sta_dt_out` datetime NULL DEFAULT NULL COMMENT 'Date and time when staff punched OUT (NULL = no punch-out recorded)',
+  `att_sta_sensor_out` int NULL DEFAULT 0 COMMENT 'Sensor ID used for punch-out',
+  `att_sta_subject_id` int NULL DEFAULT 0 COMMENT 'Subject ID if attendance is subject-specific',
+  `att_sta_status` tinyint NOT NULL DEFAULT 1 COMMENT 'Record status: 1=Active, 0=Deleted',
+  `att_sta_rm_in` text CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL COMMENT 'Remarks for punch-in',
+  `att_sta_rm_out` text CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL COMMENT 'Remarks for punch-out',
+  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'When this attendance record was created',
+  `client_ip` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Client IP that created this record',
+  `is_posted` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'Whether attendance has been posted to payroll/HR systems',
+  `att_sta_cm_posted` tinyint(1) NULL DEFAULT 0 COMMENT 'Posted to Campus Manager system',
+  `att_sta_cm_id` int NULL DEFAULT NULL COMMENT 'Campus Manager record ID',
+  `att_sta_cm_deduct` tinyint(1) NULL DEFAULT 0 COMMENT 'Deduction applied by Campus Manager',
+  `att_sta_cm_datetime` datetime NULL DEFAULT NULL COMMENT 'When posted to Campus Manager',
+  `att_sta_cm_remarks` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Campus Manager remarks',
+  `att_sta_dd_posted` tinyint(1) NULL DEFAULT 0 COMMENT 'Posted to Department Director system',
+  `att_sta_dd_id` int NULL DEFAULT NULL COMMENT 'Department Director record ID',
+  `att_sta_dd_deduct` tinyint(1) NULL DEFAULT 0 COMMENT 'Deduction applied by Department Director',
+  `att_sta_dd_datetime` datetime NULL DEFAULT NULL COMMENT 'When posted to Department Director',
+  `att_sta_dd_remarks` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Department Director remarks',
+  `att_sta_supervision_state` smallint NULL DEFAULT 0 COMMENT 'Supervision approval state',
+  `att_sta_hr_posted` tinyint(1) NULL DEFAULT 0 COMMENT 'Posted to HR system',
+  `att_sta_hr_id` int NULL DEFAULT NULL COMMENT 'HR record ID',
+  `att_sta_hr_deduct` tinyint(1) NULL DEFAULT 0 COMMENT 'Deduction applied by HR',
+  `att_sta_hr_datetime` datetime NULL DEFAULT NULL COMMENT 'When posted to HR',
+  `att_sta_hr_remarks` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'HR remarks',
+  `att_sta_log_id` bigint NULL DEFAULT 0 COMMENT 'Log record ID for audit trail',
+  `att_sta_guid` char(36) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'Unique GUID for this attendance record',
+  PRIMARY KEY (`att_sta_no`) USING BTREE COMMENT 'Primary key - unique attendance record',
+  INDEX `att_sta_u_no`(`att_sta_u_no` ASC) USING BTREE COMMENT 'Index on user number for system user lookups',
+  INDEX `att_sta_s_no`(`att_sta_s_no` ASC) USING BTREE COMMENT 'Index on staff number for staff lookups',
+  INDEX `att_sta_type_in`(`att_sta_type_in` ASC) USING BTREE COMMENT 'Index on entry type for filtering',
+  INDEX `att_sta_camp_id_in`(`att_sta_camp_id_in` ASC) USING BTREE COMMENT 'Index on campus ID for campus-based queries',
+  INDEX `att_sta_dt_in`(`att_sta_dt_in` ASC) USING BTREE COMMENT 'Index on punch-in date for date-based queries',
+  INDEX `att_sta_type_out`(`att_sta_type_out` ASC) USING BTREE COMMENT 'Index on exit type for filtering',
+  INDEX `att_sta_camp_id_out`(`att_sta_camp_id_out` ASC) USING BTREE COMMENT 'Index on exit campus ID',
+  INDEX `att_sta_dt_out`(`att_sta_dt_out` ASC) USING BTREE COMMENT 'Index on punch-out date for exit time queries',
+  INDEX `att_sta_subject_id`(`att_sta_subject_id` ASC) USING BTREE COMMENT 'Index on subject ID for subject-specific attendance',
+  INDEX `att_sta_id`(`att_sta_id` ASC) USING BTREE COMMENT 'Index on staff ID (main lookup key)',
+  INDEX `att_sta_guid`(`att_sta_guid` ASC) USING BTREE COMMENT 'Index on GUID for unique record identification',
+  INDEX `att_sta_log_id`(`att_sta_log_id` ASC) USING BTREE COMMENT 'Index on log ID for audit trail queries'
+) ENGINE = InnoDB AUTO_INCREMENT = 225330907 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci COMMENT = 'Staff attendance records - ONLY contains records for staff who actually punched in/out. Absent staff have NO records in this table. To get total staff count, JOIN with tbl_staff.';

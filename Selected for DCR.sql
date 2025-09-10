@@ -191,13 +191,7 @@ CREATE TABLE `tbl_applicants`  (
   INDEX `a_reg`(`a_reg` ASC) USING BTREE COMMENT 'Search by allocated registration/roll number'
 ) ENGINE = InnoDB AUTO_INCREMENT = 1344891 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci COMMENT = 'Applicants master table. Use created_on/a_doa for enrollment counts; a_campus_id joins to tbl_campuses.camp_no; a_reg is the allocated roll/registration identifier.';
 
--- IMPORTANT RELATIONSHIP/USAGE NOTES (AI HINTS):
--- - Enrollment counts by date: COUNT(*) with DATE(a_doa) or DATE(created_on)
--- - Campus-wise analytics: JOIN tbl_campuses ON tbl_applicants.a_campus_id = tbl_campuses.camp_no
--- - Program/discipline filters: a_program_id -> tbl_programs.p_id; a_discipline_id -> tbl_discipline.discipline_id; a_discipline_sid -> tbl_discipline_sub.discipline_sid
--- - Applicant identity search: a_reg (allocated roll/registration), a_cnic, a_name
--- - Only active records: WHERE a_status_mode = 1 (if needed by business rule)
--- - Time windows: use BETWEEN on a_doa/created_on for day/week/month ranges
+
 
 -- ----------------------------
 -- Table structure for tbl_attendance_staff
@@ -1176,19 +1170,7 @@ CREATE TABLE `tbl_sections`  (
   INDEX `sec_group`(`sec_group` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 98641 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;
 
--- ----------------------------
--- Table structure for tbl_session_fee
--- ----------------------------
-DROP TABLE IF EXISTS `tbl_session_fee`;
-CREATE TABLE `tbl_session_fee`  (
-  `s_id` int NOT NULL AUTO_INCREMENT,
-  `sec_no` int NOT NULL,
-  `ac_charges` int NULL DEFAULT 0,
-  `admission_fee` int NULL DEFAULT 0,
-  `base_fee_amount` int NULL DEFAULT 0,
-  `tuition_fee_amount` int NULL DEFAULT 0,
-  PRIMARY KEY (`s_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1171 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;
+
 
 -- ----------------------------
 -- Table structure for tbl_sessions

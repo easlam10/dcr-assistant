@@ -1,0 +1,91 @@
+Meta Description for tbl_staff_basic
+Table Purpose: This is a core personnel table that stores the biographical and demographic information of all staff members (academic and non-academic). It captures essential identity details, contact information, and personal attributes, serving as the master record for anyone employed by the institution. It is linked to a system user account for authentication.
+
+Column Semantics & Description:
+
+s_no: Primary key. The unique internal system identifier for the staff record.
+
+s_id: A unique staff ID number, likely used for official identification.
+
+u_no (FK -> tbl_users:u_no): Links to the user account for system login and authentication.
+
+s_f_name, s_m_name, s_l_name: The staff member's full name.
+
+s_father: Father's or guardian's name.
+
+s_cnic, s_cnic_expiry: Government-issued national ID number and its expiry date.
+
+s_dob: Date of birth.
+
+s_gender, s_married, s_blood_group, s_religion: Personal demographic information.
+
+s_subject1 to s_subject4 (FK -> tbl_subjects:sub_id): Links to up to four subjects the staff member is qualified to teach.
+
+s_image: Path to the staff member's photograph.
+
+s_status: The current employment status (e.g., Active, Inactive).
+
+s_created_on, s_created_by: Audit fields for record creation.
+
+s_modified_on, s_modified_by: Audit fields for record modification.
+
+Administrative Fields:
+
+s_status, s_created_on, s_created_by, s_modified_on, s_modified_by
+
+Relationships:
+
+tbl_users (via u_no)
+
+tbl_subjects (via s_subject1, s_subject2, etc. - inferred)
+
+tbl_staff_employment (via s_no)
+
+Used by human resources (HR) systems, payroll, user authentication, and staff directories.
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_staff_basic`;
+CREATE TABLE `tbl_staff_basic`  (
+  `s_no` int NOT NULL AUTO_INCREMENT,
+  `s_id` int NOT NULL,
+  `u_no` int NULL DEFAULT 0,
+  `s_f_name` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `s_m_name` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `s_l_name` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `s_father` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `s_cnic` varchar(30) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `s_cnic_expiry` date NULL DEFAULT NULL,
+  `s_dob` date NULL DEFAULT NULL,
+  `s_gender` tinyint(1) NULL DEFAULT 1,
+  `s_married` tinyint(1) NULL DEFAULT 0,
+  `s_blood_group` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `s_religion` varchar(30) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `s_subject1` smallint NULL DEFAULT 0,
+  `s_subject2` smallint NULL DEFAULT 0,
+  `s_subject3` smallint NULL DEFAULT 0,
+  `s_subject4` smallint NULL DEFAULT 0,
+  `s_courses_allocated` smallint NULL DEFAULT 0,
+  `s_courses_additional` smallint NULL DEFAULT 0,
+  `s_courses_additional_rate` smallint NULL DEFAULT 0,
+  `s_image` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `s_remarks` varchar(1000) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `s_created_on` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `s_created_by` int NOT NULL DEFAULT 0,
+  `s_status` tinyint(1) NOT NULL DEFAULT 1,
+  `s_status_remarks` varchar(250) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `s_internal_supervisor` int NULL DEFAULT 0,
+  `is_fr_employee` tinyint(1) NULL DEFAULT 0,
+  `s_ipa` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `s_modified_on` datetime NULL DEFAULT NULL,
+  `s_modified_by` int NULL DEFAULT NULL,
+  `s_system_remarks` varchar(200) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  PRIMARY KEY (`s_no`) USING BTREE,
+  UNIQUE INDEX `s_no`(`s_no`) USING BTREE,
+  INDEX `s_id`(`s_id`) USING BTREE,
+  INDEX `u_no`(`u_no`) USING BTREE,
+  INDEX `s_f_name`(`s_f_name`) USING BTREE,
+  INDEX `s_m_name`(`s_m_name`) USING BTREE,
+  INDEX `s_l_name`(`s_l_name`) USING BTREE,
+  INDEX `s_cnic`(`s_cnic`) USING BTREE
+) ENGINE = MyISAM AUTO_INCREMENT = 30299 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

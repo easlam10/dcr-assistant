@@ -1,0 +1,90 @@
+Meta Description for tbl_programs
+Table Purpose: This is a core entity table that stores the complete definition of every academic program offered by the institution. It acts as the master catalog for all programs, detailing their financial structure (all associated fees), duration, operational context (linked project and campus), and administrative settings. This table is central to the product catalog, fee calculation, enrollment eligibility, and program lifecycle management.
+
+Column Semantics & Description:
+
+p_id: Primary key. The unique internal identifier for each academic program.
+
+p_title: The official name of the program (e.g., 'Intermediate').
+
+project_id (FK -> tbl_projects:project_id): Links to the overarching project or initiative this program belongs to (e.g., 'Evening Coaching').
+
+pt_id (FK -> tbl_program_type:pt_id): Links to the category of the program (e.g., 'Academy').
+
+p_status: Indicates if the program is active and accepting enrollments.
+
+p_duration: The standard length of the program, typically in months.
+
+p_group_id: An optional identifier for grouping related programs together.
+
+camp_no: Links to the primary or default campus for this program.
+
+Fee Structure Fields: A comprehensive set of fields defining the complete financial breakdown of the program. This includes a total fee (p_fee) and numerous individual fee components (e.g., adm_fee for admission, tui_fee for tuition, lib_fee for library, ac_fee for air conditioning, etc.). The tui_fee_1 to tui_fee_8 fields suggest support for installment-based fee payment plans.
+
+is_pre_test: A flag indicating if a pre-test is required for this program.
+
+p_sort_order: A numerical value used to control the display order of programs in lists and user interfaces.
+
+created_on: The timestamp when this program was defined in the system.
+
+Administrative Fields:
+
+p_status, created_on
+
+Relationships:
+
+tbl_projects (via project_id)
+
+tbl_program_type (via pt_id)
+
+tbl_campuses (via camp_no - inferred)
+
+Used by admission systems, fee management, accounting, program catalogs, and enrollment systems.
+
+
+Schema:
+
+ROP TABLE IF EXISTS `tbl_programs`;
+CREATE TABLE `tbl_programs`  (
+  `p_id` int NOT NULL AUTO_INCREMENT,
+  `p_title` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `project_id` int NOT NULL COMMENT 'tbl_projects:project_id',
+  `pt_id` int NULL DEFAULT NULL,
+  `p_status` tinyint NOT NULL DEFAULT 1,
+  `p_duration` int NULL DEFAULT 12,
+  `p_group_id` int NULL DEFAULT NULL,
+  `camp_no` int NULL DEFAULT NULL,
+  `p_fee` int NOT NULL DEFAULT 0,
+  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `adm_fee` int NOT NULL DEFAULT 0,
+  `tui_fee` int NOT NULL DEFAULT 0,
+  `reg_fee` int NOT NULL DEFAULT 0,
+  `sec_fee` int NOT NULL DEFAULT 0,
+  `idc_fee` int NOT NULL DEFAULT 0,
+  `act_fee` int NOT NULL DEFAULT 0,
+  `com_fee` int NOT NULL DEFAULT 0,
+  `sta_fee` int NOT NULL DEFAULT 0,
+  `lib_fee` int NOT NULL DEFAULT 0,
+  `cur_fee` int NOT NULL DEFAULT 0,
+  `spo_fee` int NOT NULL DEFAULT 0,
+  `uti_fee` int NOT NULL DEFAULT 0,
+  `art_fee` int NOT NULL DEFAULT 0,
+  `exa_fee` int NOT NULL DEFAULT 0,
+  `sci_fee` int NOT NULL DEFAULT 0,
+  `boa_fee` int NOT NULL DEFAULT 0,
+  `ac_fee` int NOT NULL DEFAULT 0,
+  `oth_fee` int NOT NULL DEFAULT 0,
+  `pap_fee` int NOT NULL DEFAULT 0,
+  `pra_fee` int NOT NULL DEFAULT 0,
+  `tui_fee_1` int NOT NULL DEFAULT 0,
+  `tui_fee_2` int NOT NULL DEFAULT 0,
+  `tui_fee_3` int NOT NULL DEFAULT 0,
+  `tui_fee_4` int NOT NULL DEFAULT 0,
+  `tui_fee_5` int NOT NULL DEFAULT 0,
+  `tui_fee_6` int NOT NULL DEFAULT 0,
+  `tui_fee_7` int NOT NULL DEFAULT 0,
+  `tui_fee_8` int NOT NULL DEFAULT 0,
+  `is_pre_test` tinyint NOT NULL DEFAULT 0,
+  `p_sort_order` int NULL DEFAULT 0,
+  PRIMARY KEY (`p_id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 37 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;

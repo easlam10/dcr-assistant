@@ -1,0 +1,76 @@
+Meta Description for tbl_fee_structure
+Table Purpose: This is the core fee configuration table that defines detailed fee amounts and policies for specific combinations of programs, campuses, disciplines, and sessions. It establishes the actual monetary values and rules for each fee head across different academic contexts, supporting complex fee structures with varying amounts based on geographical, academic, and temporal factors.
+Column Semantics & Description:
+
+fs_id: Primary key. The unique internal identifier for each fee structure record.
+fs_description: Additional details or notes about this specific fee structure configuration.
+fs_date: The date when this fee structure was established or became effective.
+fs_by: The person or authority who created/approved this fee structure.
+Academic and Geographic Context:
+
+fs_project_id: Project type identifier
+fs_region_id: Regional classification
+fs_campus_id: Specific campus this fee structure applies to
+fs_discipline_id: Academic discipline/program identifier
+fs_session_id: Academic session (e.g., 2021 in samples)
+
+fs_fee_head_id (FK -> tbl_fee_heads:fh_id): Links to the specific fee category this structure defines.
+Academic Parameters:
+
+fs_board: Educational board specification
+fs_classes, fs_subjects: Number of classes and subjects covered
+fs_frequency: Payment frequency (monthly, annual, etc.)
+
+Fee Policies:
+
+fs_discountable: Whether this fee component is eligible for discounts
+fs_refundable: Whether this fee can be refunded
+fs_amount_minimum: Minimum amount that must be paid
+fs_amount: The actual fee amount (e.g., 25000, 20000 in samples for Admission Fee and Misc. Fee respectively)
+
+Administrative Fields:
+
+fs_status: Whether this fee structure is currently active
+created_by, created_on: Audit information for tracking changes
+
+Relationships:
+
+tbl_fee_heads (via fs_fee_head_id)
+tbl_campuses (via fs_campus_id)
+tbl_discipline/tbl_programs (via fs_discipline_id)
+Used by fee calculation engines to determine applicable amounts
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_fee_structure`;
+CREATE TABLE `tbl_fee_structure` (
+`fs_id` int NOT NULL AUTO_INCREMENT,
+`fs_description` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+`fs_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+`fs_by` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+`fs_project_id` int NULL DEFAULT NULL COMMENT 'tbl_program_type:pt_id',
+`fs_region_id` int NULL DEFAULT NULL,
+`fs_campus_id` int NULL DEFAULT NULL,
+`fs_discipline_id` int NULL DEFAULT NULL COMMENT 'tbl_programs:p_id',
+`fs_session_id` int NULL DEFAULT 0,
+`fs_fee_head_id` int NULL DEFAULT NULL COMMENT 'tbl_fee_heads:fh_id',
+`fs_board` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '0',
+`fs_classes` tinyint NULL DEFAULT 0,
+`fs_subjects` tinyint NULL DEFAULT 0,
+`fs_frequency` tinyint NULL DEFAULT 0,
+`fs_discountable` tinyint(1) NULL DEFAULT 0,
+`fs_refundable` tinyint(1) NULL DEFAULT 0,
+`fs_amount_minimum` int NULL DEFAULT 0,
+`fs_amount` int NOT NULL DEFAULT 0,
+`fs_status` tinyint(1) NOT NULL DEFAULT 1,
+`created_by` int NOT NULL DEFAULT 1,
+`created_on` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+PRIMARY KEY (`fs_id`) USING BTREE,
+INDEX `fs_date`(`fs_date` ASC) USING BTREE,
+INDEX `fs_project_id`(`fs_project_id` ASC) USING BTREE,
+INDEX `fs_region_id`(`fs_region_id` ASC) USING BTREE,
+INDEX `fs_campus_id`(`fs_campus_id` ASC) USING BTREE,
+INDEX `fs_discipline_id`(`fs_discipline_id` ASC) USING BTREE,
+INDEX `fs_fee_head_id`(`fs_fee_head_id` ASC) USING BTREE,
+INDEX `fs_session_id`(`fs_session_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 61188 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

@@ -1,0 +1,33 @@
+Meta Description for tbl_ec_ac_dates
+Table Purpose: This is a campus-specific academic calendar management table that defines the academic session start and end dates for different campuses in the EC (Early Childhood/Elementary Courses) system. It enables centralized management of academic periods across multiple campuses, ensuring proper fee calculations and session management for the EC program structure.
+Column Semantics & Description:
+
+id: Primary key. The unique internal identifier for each academic date record.
+campus_id: Foreign key identifier linking to the specific campus (e.g., 165, 166, 167 in samples).
+ac_start_date: The academic session start date for the campus (e.g., "2024-05-01" in samples).
+ac_end_date: The academic session end date for the campus (e.g., "2024-10-30" in samples).
+status: Boolean flag indicating whether this academic date record is currently active (1) or inactive (0).
+created_on, updated_on: Audit timestamps for record creation and last modification.
+created_by, updated_by: User IDs for tracking who created and last modified the record.
+
+Relationships:
+
+tbl_campuses (via campus_id)
+Used by tbl_ec_applicant_package for session date calculations
+Referenced in fee calculation and academic period management
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_ec_ac_dates`;
+CREATE TABLE `tbl_ec_ac_dates`  (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `campus_id` int NULL DEFAULT NULL,
+  `ac_start_date` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `ac_end_date` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `status` tinyint NULL DEFAULT 1,
+  `created_on` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int NULL DEFAULT 0,
+  `updated_on` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `updated_by` int NULL DEFAULT 0,
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 171 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci;

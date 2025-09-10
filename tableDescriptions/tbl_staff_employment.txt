@@ -1,0 +1,119 @@
+Meta Description for tbl_staff_employment
+Table Purpose: This table stores the organizational and employment details of staff members, complementing their basic information in tbl_staff_basic. It defines their role within the institution's hierarchy, including department, designation, grade, campus, shift, employment type, and compensation structure. A single staff member can have multiple employment records, supporting job history.
+
+Column Semantics & Description:
+
+e_no: Primary key. The unique identifier for each employment record.
+
+e_s_no (FK -> tbl_staff_basic:s_no): Links to the staff member's basic record.
+
+e_s_id (FK -> tbl_staff_basic:s_id): The staff ID for the employee.
+
+e_type: The type of employment record.
+
+e_salary_id: Likely links to a salary structure table.
+
+e_date: The effective date of this employment record.
+
+Organizational Foreign Keys: e_s_directorate_id, e_s_dept_id, e_s_desig_id, e_s_grade_id, e_s_campus_id, e_s_zone_id, e_s_region_id, e_s_project_id, e_s_company_id: These define the staff member's position within the organizational structure.
+
+Operational Settings: e_s_shift, e_s_job_status, e_s_employment_status, e_s_time_category, e_s_supervisor: Define the terms and conditions of employment.
+
+e_s_start_time_1, e_s_end_time_1, etc.: Define the staff member's work schedule.
+
+e_s_status: The status of this specific employment record.
+
+e_s_created_on, e_s_created_by: Audit fields for record creation.
+
+Administrative Fields:
+
+e_s_status, e_s_created_on, e_s_created_by
+
+Relationships:
+
+tbl_staff_basic (via e_s_no and e_s_id)
+
+tbl_directorate (via e_s_directorate_id - inferred)
+
+tbl_departments (via e_s_dept_id - inferred)
+
+tbl_designation (via e_s_desig_id - inferred)
+
+tbl_campuses (via e_s_campus_id)
+
+tbl_zones (via e_s_zone_id)
+
+tbl_regions (via e_s_region_id)
+
+tbl_projects (via e_s_project_id)
+
+tbl_companies (via e_s_company_id - inferred)
+
+Used by human resources (HR) systems, payroll, organizational reporting, and attendance management.
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_staff_employment`;
+CREATE TABLE `tbl_staff_employment`  (
+  `e_no` int NOT NULL AUTO_INCREMENT,
+  `e_s_no` int NOT NULL,
+  `e_s_id` int NOT NULL,
+  `e_type` smallint NULL DEFAULT 0,
+  `e_salary_id` int NULL DEFAULT 0,
+  `e_date` date NULL DEFAULT NULL,
+  `e_s_category_id` int NULL DEFAULT 0,
+  `e_s_directorate_id` int NULL DEFAULT 0,
+  `e_s_dept_id` int NULL DEFAULT 0,
+  `e_s_desig_id` int NULL DEFAULT 0,
+  `e_s_cader_id` int NULL DEFAULT 0,
+  `e_s_grade_id` int NULL DEFAULT 0,
+  `e_s_campus_id` int NULL DEFAULT 0,
+  `e_s_zone_id` int NULL DEFAULT 0,
+  `e_s_region_id` int NULL DEFAULT 0,
+  `e_s_project_id` int NULL DEFAULT 0,
+  `e_s_company_id` int NULL DEFAULT 0,
+  `e_s_shift` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT 'MORNING',
+  `e_s_job_status` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT 'FULL TIME',
+  `e_s_employment_status` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT 'PERMANENT',
+  `e_s_time_category` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT 'MORNING',
+  `e_s_operational_lock_days` smallint NULL DEFAULT 89,
+  `e_s_supervisor` int NULL DEFAULT 0,
+  `e_s_academic_level` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT 'MATRIC',
+  `e_s_courses_regular` smallint NULL DEFAULT 0,
+  `e_s_start_time_1` varchar(5) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '00:00',
+  `e_s_end_time_1` varchar(5) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '00:00',
+  `e_s_start_time_2` varchar(5) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '00:00',
+  `e_s_end_time_2` varchar(5) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '00:00',
+  `e_s_organization_other` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `e_s_designation_other` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `e_s_status_other` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `e_s_created_on` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `e_s_created_by` int NOT NULL DEFAULT 0,
+  `e_s_status` tinyint(1) NOT NULL DEFAULT 1,
+  `e_s_ipa` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `e_s_modified_on` datetime NULL DEFAULT NULL,
+  `e_s_modified_by` int NULL DEFAULT NULL,
+  PRIMARY KEY (`e_no`) USING BTREE,
+  UNIQUE INDEX `e_no`(`e_no`) USING BTREE,
+  INDEX `e_s_no`(`e_s_no`) USING BTREE,
+  INDEX `e_s_id`(`e_s_id`) USING BTREE,
+  INDEX `e_type`(`e_type`) USING BTREE,
+  INDEX `e_salary_id`(`e_salary_id`) USING BTREE,
+  INDEX `e_s_category_id`(`e_s_category_id`) USING BTREE,
+  INDEX `e_s_directorate_id`(`e_s_directorate_id`) USING BTREE,
+  INDEX `e_s_dept_id`(`e_s_dept_id`) USING BTREE,
+  INDEX `e_s_desig_id`(`e_s_desig_id`) USING BTREE,
+  INDEX `e_s_cader_id`(`e_s_cader_id`) USING BTREE,
+  INDEX `e_s_grade_id`(`e_s_grade_id`) USING BTREE,
+  INDEX `e_s_campus_id`(`e_s_campus_id`) USING BTREE,
+  INDEX `e_s_zone_id`(`e_s_zone_id`) USING BTREE,
+  INDEX `e_s_region_id`(`e_s_region_id`) USING BTREE,
+  INDEX `e_s_project_id`(`e_s_project_id`) USING BTREE,
+  INDEX `e_s_company_id`(`e_s_company_id`) USING BTREE,
+  INDEX `e_s_shift`(`e_s_shift`) USING BTREE,
+  INDEX `e_s_job_status`(`e_s_job_status`) USING BTREE,
+  INDEX `e_s_employment_status`(`e_s_employment_status`) USING BTREE,
+  INDEX `e_s_time_category`(`e_s_time_category`) USING BTREE,
+  INDEX `e_s_supervisor`(`e_s_supervisor`) USING BTREE,
+  INDEX `e_s_academic_level`(`e_s_academic_level`) USING BTREE
+) ENGINE = MyISAM AUTO_INCREMENT = 23087 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

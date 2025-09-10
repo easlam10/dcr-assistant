@@ -16,3 +16,24 @@ desig_description: A more detailed description of the role's responsibilities.
 desig_status: Indicates if the designation is active (1) or inactive.
 
 desig_camp_id: Possibly links designations to specific campuses, though '1' might be a global/default value.
+
+
+Schema: 
+
+DROP TABLE IF EXISTS `tbl_designations`;
+CREATE TABLE `tbl_designations`  (
+  `desig_no` int NOT NULL AUTO_INCREMENT,
+  `desig_id` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `desig_short_name` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `desig_long_name` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `desig_description` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `desig_status` tinyint NOT NULL DEFAULT 1,
+  `desig_camp_id` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT '0',
+  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `desig_franchise` tinyint(1) NULL DEFAULT 0,
+  `desig_short_name_backup` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  PRIMARY KEY (`desig_no`) USING BTREE,
+  UNIQUE INDEX `desig_no`(`desig_no` ASC) USING BTREE,
+  INDEX `desig_id`(`desig_id` ASC) USING BTREE,
+  INDEX `desig_short_name`(`desig_short_name` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 598 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;

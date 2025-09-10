@@ -1,0 +1,74 @@
+Meta Description for tbl_test_return
+Table Purpose: This is a transactional table that tracks the turnaround time for evaluated tests and assignments. It records when a test was conducted by a teacher and when it was returned to students, calculating the number of days taken. This facilitates monitoring and ensuring timely feedback to students as part of academic performance management.
+
+Column Semantics & Description:
+
+tr_no: Primary key. The unique identifier for each test return record.
+
+Contextual Foreign Keys: tr_project, tr_session, tr_campus, tr_program, tr_discipline, tr_section, tr_subject, tr_teacher: Provide the full academic context for the test.
+
+tr_type: The type of test (e.g., 'SLP').
+
+tr_number: The instance number of the test (e.g., Test 1, Test 2).
+
+tr_test_date: The date the test was conducted.
+
+tr_return_date: The date the evaluated tests were returned to students.
+
+tr_days: The calculated number of days between the test and return dates.
+
+tr_section_str, tr_return_str: The strength of the section and the number of returned papers.
+
+tr_status: The status of the record.
+
+tr_created_on, tr_created_by: Audit fields for record creation.
+
+Administrative Fields:
+
+tr_status, tr_created_on, tr_created_by
+
+Relationships:
+
+tbl_projects (via tr_project)
+
+tbl_sessions (via tr_session)
+
+tbl_campuses (via tr_campus)
+
+tbl_programs (via tr_program)
+
+tbl_discipline (via tr_discipline)
+
+tbl_sections (via tr_section)
+
+tbl_subjects (via tr_subject)
+
+tbl_staff_basic (via tr_teacher)
+
+Used by academic monitoring systems, teacher performance reports, and management dashboards.
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_test_return`;
+CREATE TABLE `tbl_test_return`  (
+  `tr_no` int NOT NULL AUTO_INCREMENT,
+  `tr_project` int NULL DEFAULT 0,
+  `tr_session` int NULL DEFAULT 0,
+  `tr_campus` int NULL DEFAULT 0,
+  `tr_program` int NULL DEFAULT 0,
+  `tr_discipline` int NULL DEFAULT 0,
+  `tr_section` int NULL DEFAULT 0,
+  `tr_subject` int NULL DEFAULT 0,
+  `tr_teacher` int NULL DEFAULT 0,
+  `tr_type` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `tr_number` int NULL DEFAULT 0,
+  `tr_test_date` date NULL DEFAULT NULL,
+  `tr_return_date` date NULL DEFAULT NULL,
+  `tr_days` smallint NULL DEFAULT 0,
+  `tr_section_str` smallint NULL DEFAULT 0,
+  `tr_return_str` smallint NULL DEFAULT 0,
+  `tr_status` tinyint(1) NULL DEFAULT 1,
+  `tr_created_on` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+  `tr_created_by` int NULL DEFAULT 0,
+  PRIMARY KEY (`tr_no`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 35726 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;

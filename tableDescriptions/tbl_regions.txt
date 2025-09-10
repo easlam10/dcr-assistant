@@ -1,0 +1,36 @@
+Meta Description for tbl_regions
+Table Purpose: This is a simple reference or lookup table that defines the geographical regions used by the institution for operational management. It helps in categorizing campuses, students, and resources by their physical location (e.g., 'LAHORE', 'OUTSTATION').
+
+Column Semantics & Description:
+
+region_id: Primary key. The unique internal identifier for each region.
+
+region_title: The name of the region.
+
+region_description: An optional extended description of the region.
+
+region_date: The timestamp when this region was added to the system.
+
+region_status: A boolean flag indicating whether the region is active for use.
+
+Administrative Fields:
+
+region_date, region_status
+
+Relationships:
+
+(Typically used by tables like tbl_campuses or tbl_students via a region_id field, though not shown in the provided schema).
+
+Used by campus management, student demographics, and regional reporting.
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_regions`;
+CREATE TABLE `tbl_regions`  (
+  `region_id` int NOT NULL AUTO_INCREMENT,
+  `region_title` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `region_description` varchar(250) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `region_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `region_status` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`region_id`) USING BTREE
+) ENGINE = MyISAM AUTO_INCREMENT = 7 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

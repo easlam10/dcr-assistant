@@ -1,0 +1,26 @@
+Meta Description for tbl_fee_dates
+Table Purpose: This is a simple audit table that maintains historical timestamps of fee collection transactions. It serves as a backup or reference table to track when specific fee transactions were originally processed, providing an additional layer of transaction history and audit trail for financial operations.
+Column Semantics & Description:
+
+fee_no: Primary key. The fee transaction number, likely corresponding to fee_no in tbl_fee_collection or related fee tables.
+fee_a_no: The applicant number associated with this fee transaction (e.g., 744241, 745026 in samples).
+fee_a_reg: The applicant's registration number, which may be the same as fee_a_no for legacy records.
+fee_date: The timestamp when the fee transaction was processed (e.g., "2022-03-05 20:07:25", "2022-03-07 19:32:46").
+
+Relationships:
+
+May reference tbl_fee_collection (via fee_no)
+tbl_applicants (via fee_a_no)
+Used for audit trails and historical fee transaction tracking
+
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_fee_dates`;
+CREATE TABLE `tbl_fee_dates`  (
+  `fee_no` int NOT NULL,
+  `fee_a_no` int NULL DEFAULT 0,
+  `fee_a_reg` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `fee_date` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  PRIMARY KEY (`fee_no`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci;

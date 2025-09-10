@@ -1,0 +1,49 @@
+Meta Description for tbl_subjects
+Table Purpose: This is a master reference table that defines all academic subjects taught across the institution (e.g., 'Physics'). It standardizes subject names and their associated assessment parameters, such as the default marks allocated for different types of tests and exams. This ensures consistency in grading and curriculum planning.
+
+Column Semantics & Description:
+
+sub_id: Primary key. The unique internal identifier for each subject.
+
+sub_project_id (FK -> tbl_projects:project_id): Links to the project that offers this subject.
+
+sub_title: The name of the subject.
+
+Assessment Marks: sub_test_marks, sub_flp_marks, sub_mock_marks, sub_sendup_mark define the default total marks for different assessment types.
+
+sub_order: A numerical value used to control the display order of subjects in lists.
+
+sub_status: The active/inactive status of the subject.
+
+Administrative Fields:
+
+sub_status
+
+Relationships:
+
+tbl_projects (via sub_project_id)
+
+tbl_program_subjects (via sub_id)
+
+tbl_test_students (via sub_id)
+
+Used by curriculum management, test and assessment systems, gradebooks, and academic reporting.
+
+
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_subjects`;
+CREATE TABLE `tbl_subjects`  (
+  `sub_id` int NOT NULL AUTO_INCREMENT,
+  `sub_project_id` int NULL DEFAULT 0,
+  `sub_title` varchar(200) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `sub_test_marks` int NULL DEFAULT 25,
+  `sub_flp_marks` int NULL DEFAULT 50,
+  `sub_mock_marks` int NULL DEFAULT 50,
+  `sub_sendup_mark` int NULL DEFAULT 50,
+  `sub_order` smallint NULL DEFAULT 10000,
+  `sub_status` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`sub_id`) USING BTREE,
+  INDEX `sub_order`(`sub_order` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 234 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;

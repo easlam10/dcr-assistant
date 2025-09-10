@@ -1,0 +1,45 @@
+Meta Description for tbl_discipline
+Table Purpose: This is a core academic structure table that defines the major fields of study or academic disciplines offered by the institution. It manages the primary academic pathways like "FSc (Pre-Med)" and "FSc (Pre-Engg)", including their academic requirements, total marks, and program associations. This table is fundamental to the academic organization and student classification system.
+Column Semantics & Description:
+
+discipline_id: Primary key. The unique internal identifier for each discipline.
+discipline_title: The official name of the discipline (e.g., "FSc (Pre-Med)", "FSc (Pre-Engg)").
+discipline_description: A detailed description of the discipline (e.g., "Intermediate (Pre-Medical)", "Intermediate (Pre-Engineering)").
+discipline_class_level: The academic level or grade associated with this discipline (currently 0 in samples, may indicate flexible or multi-level disciplines).
+discipline_class_subjects: The number of subjects typically included in this discipline (currently 0, suggesting this may be calculated dynamically).
+discipline_total_marks: The total marks for previous degree requirements or assessment criteria (e.g., 1200 marks for FSc disciplines).
+discipline_p_id: Foreign key linking to the parent program (likely references tbl_programs).
+discipline_display_order: A numerical value controlling the display sequence of disciplines in lists and forms.
+discipline_status: Boolean flag indicating whether this discipline is currently active (1) or inactive (0).
+created_by: The system user ID who created this discipline record.
+created_on: Timestamp indicating when this discipline was created.
+
+Relationships:
+
+tbl_programs (via discipline_p_id)
+tbl_discipline_sub (parent to sub-disciplines)
+tbl_applicants (via a_discipline_id)
+Academic and enrollment management tables
+
+
+
+
+Schema: 
+
+DROP TABLE IF EXISTS `tbl_discipline`;
+CREATE TABLE `tbl_discipline`  (
+  `discipline_id` int NOT NULL AUTO_INCREMENT,
+  `discipline_title` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL,
+  `discipline_description` varchar(250) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT 'program_id',
+  `discipline_class_level` int NULL DEFAULT 0,
+  `discipline_class_subjects` int NULL DEFAULT 0,
+  `discipline_total_marks` int NOT NULL DEFAULT 0 COMMENT 'Previous Degree Total Marks',
+  `discipline_p_id` int NULL DEFAULT NULL,
+  `discipline_display_order` int NULL DEFAULT 0,
+  `discipline_status` tinyint(1) NOT NULL DEFAULT 1,
+  `created_by` int NOT NULL DEFAULT 1,
+  `created_on` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`discipline_id`) USING BTREE,
+  INDEX `discipline_p_id`(`discipline_p_id` ASC) USING BTREE,
+  INDEX `discipline_display_order`(`discipline_display_order` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 171 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

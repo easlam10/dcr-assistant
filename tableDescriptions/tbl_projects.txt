@@ -1,0 +1,46 @@
+Meta Description for tbl_projects
+Table Purpose: This is a master table that defines major initiatives, business units, or product lines within the organization (e.g., "Entry Test", "Evening Coaching"). Programs are organized under these projects, allowing for operational and financial reporting at a higher level than individual programs. It helps in segregating and managing different business verticals.
+
+Column Semantics & Description:
+
+project_id: Primary key. The unique internal identifier for each project.
+
+project_title: The name of the project or business unit.
+
+project_description: A brief description of the project's purpose.
+
+project_company_id: Likely a foreign key linking to a companies table, indicating which company entity owns this project.
+
+project_display_order: A number used to sequence projects in dropdowns and reports.
+
+project_date: The date when this project was created.
+
+project_status: A boolean flag indicating whether the project is active.
+
+Administrative Fields:
+
+project_date, project_status
+
+Relationships:
+
+tbl_programs (via project_id)
+
+tbl_company (via project_company_id - inferred table name)
+
+Used by program management, high-level business reporting, and system configuration.
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_projects`;
+CREATE TABLE `tbl_projects`  (
+  `project_id` int NOT NULL AUTO_INCREMENT,
+  `project_title` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `project_description` varchar(250) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `project_company_id` int NOT NULL DEFAULT 0,
+  `project_display_order` smallint NULL DEFAULT 0,
+  `project_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `project_status` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`project_id`) USING BTREE,
+  INDEX `project_company_id`(`project_company_id` ASC) USING BTREE,
+  INDEX `project_display_order`(`project_display_order` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

@@ -1,0 +1,42 @@
+Meta Description for tbl_zones
+Table Purpose: This is a reference table that defines the organizational zones within a region (e.g., 'LAHORE' zone within the 'LAHORE' region). It helps in creating a hierarchical geographical structure (Region -> Zone -> Campus) for administrative management, reporting, and access control.
+
+Column Semantics & Description:
+
+zone_id: Primary key. The unique internal identifier for each zone.
+
+zone_title: The name of the zone.
+
+zone_description: An optional description of the zone.
+
+zone_region_id (FK -> tbl_regions:region_id): Links to the parent region for this zone.
+
+zone_date: The date when the zone record was created.
+
+zone_status: The active status of the zone.
+
+Administrative Fields:
+
+zone_status, zone_date
+
+Relationships:
+
+tbl_regions (via zone_region_id)
+
+tbl_campuses (likely via a zone_id field)
+
+Used by organizational management, reporting filters, and user access control based on geographical zones.
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_zones`;
+CREATE TABLE `tbl_zones`  (
+  `zone_id` int NOT NULL AUTO_INCREMENT,
+  `zone_title` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `zone_description` varchar(250) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `zone_region_id` int NOT NULL DEFAULT 1,
+  `zone_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `zone_status` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`zone_id`) USING BTREE,
+  INDEX `zone_region_id`(`zone_region_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

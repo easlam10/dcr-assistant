@@ -1,0 +1,33 @@
+Meta Description for tbl_admission_type
+Table Purpose: This is a reference/lookup table that defines and categorizes the different types of admissions available within the educational institution. It serves as a master data table for standardizing admission categories, which can be linked to specific programs and used to classify applicants based on their admission pathway (e.g., regular admission, merit-based, quota-based, transfer admission, etc.).
+Column Semantics & Description:
+
+adm_id: Primary key. The unique internal identifier for each admission type.
+adm_title: The display name or title of the admission type (e.g., "Regular Admission", "Merit Admission", "Sports Quota", "Transfer Admission").
+adm_description: A detailed explanation or description of what this admission type entails, including eligibility criteria or special conditions.
+adm_p_id (Foreign Key -> tbl_programs:p_id): Links the admission type to a specific program, allowing certain admission types to be program-specific or restricted to particular academic programs.
+created_on: Timestamp indicating when this admission type was created in the system.
+created_by: The system user ID who created this admission type record.
+adm_status: Boolean flag indicating whether this admission type is currently active (1) or inactive (0) in the system.
+
+Relationships:
+
+tbl_programs (via adm_p_id)
+tbl_applicants (referenced by adm_id)
+tbl_users (via created_by)
+
+
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_admission_type`;
+CREATE TABLE `tbl_admission_type`  (
+  `adm_id` int NOT NULL AUTO_INCREMENT,
+  `adm_title` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL,
+  `adm_description` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `adm_p_id` int NULL DEFAULT NULL COMMENT 'tbl_programs:p_id',
+  `created_on` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int NOT NULL DEFAULT 1,
+  `adm_status` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`adm_id`) USING BTREE
+) ENGINE = MyISAM AUTO_INCREMENT = 8 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

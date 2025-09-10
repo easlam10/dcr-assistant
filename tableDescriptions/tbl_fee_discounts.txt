@@ -1,0 +1,95 @@
+Meta Description for tbl_fee_discounts
+Table Purpose: This is a comprehensive discount management table that defines and controls various types of fee discounts available within the institution. It supports both merit-based discounts (linked to academic performance/marks) and general category discounts, with detailed configuration options for discount percentages, seat limitations, and specific fee component discounts. The table enables sophisticated discount policies based on academic merit, special categories, and administrative discretions.
+Column Semantics & Description:
+
+discount_id: Primary key. The unique internal identifier for each discount scheme.
+discount_description: Descriptive name of the discount (e.g., "NONE" in sample, indicating a no-discount baseline).
+discount_percentage: The overall discount percentage to be applied.
+discount_type: Categorizes the discount type (0 = Other Discount Category, 1 = Marks-based Discount Category).
+Merit-Based Discount Configuration:
+
+discount_marks_start, discount_marks_end: Mark range boundaries for merit-based discounts
+discount_percentage_start, discount_percentage_end: Corresponding discount percentage ranges
+
+
+Capacity Management:
+
+discount_seats: Number of seats available for this discount (0 = unlimited)
+discount_seats_additional: Additional seats beyond the policy limit
+discount_payable_amount: Fixed amount to be paid regardless of discount (0 = as per policy)
+
+
+Academic Context Filters:
+
+discount_discipline_id: Specific discipline this discount applies to
+discount_campus_id: Campus-specific discount rules
+discount_project_id, discount_session_id: Project and session restrictions
+
+
+Fee Component-Specific Discounts:
+
+discount_admission_percentage, discount_security_percentage, discount_tuition_percentage: Individual discount rates for different fee types
+discount_tuition_amount, discount_tuition_base_amount: Fixed tuition discount amounts
+
+
+Board and Academic Integration:
+
+discount_board_unit_id, discount_board_unit_title: Educational board information
+discount_board_total_marks: Total marks for board-based discount calculations
+
+
+Administrative Control:
+
+discount_authorize_user: User authorized to approve this discount type
+discount_status: Whether this discount scheme is currently active
+
+
+
+Relationships:
+
+tbl_campuses (via discount_campus_id)
+tbl_discipline (via discount_discipline_id)
+Referenced by fee collection tables for discount applications
+tbl_users (via discount_authorize_user)
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_fee_discounts`;
+CREATE TABLE `tbl_fee_discounts`  (
+  `discount_id` int NOT NULL AUTO_INCREMENT,
+  `discount_description` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `discount_percentage` int NULL DEFAULT 0,
+  `discount_type` int NULL DEFAULT 0 COMMENT '0 for Other Discount Category; 1 for Marks Discount Category',
+  `discount_marks_start` int NULL DEFAULT 0,
+  `discount_marks_end` int NULL DEFAULT 0,
+  `discount_percentage_start` decimal(5, 2) NULL DEFAULT 0.00,
+  `discount_percentage_end` decimal(5, 2) NULL DEFAULT 0.00,
+  `discount_payable_amount` int NULL DEFAULT 0 COMMENT '0: As per policy',
+  `discount_seats` int NULL DEFAULT 0 COMMENT '0: unlimited',
+  `discount_seats_additional` int NULL DEFAULT 0 COMMENT '0: As per policy',
+  `discount_discipline_id` int NULL DEFAULT 0,
+  `discount_campus_id` int NULL DEFAULT 0 COMMENT 'tbl_campuses:camp_no',
+  `discount_project_id` int NULL DEFAULT 0,
+  `discount_session_id` int NULL DEFAULT 0,
+  `discount_admission_percentage` int NULL DEFAULT 0,
+  `discount_security_percentage` int NULL DEFAULT 0,
+  `discount_tuition_percentage` int NULL DEFAULT 0,
+  `discount_tuition_amount` int NULL DEFAULT 0,
+  `discount_tuition_base_amount` int NULL DEFAULT 0,
+  `discount_authorize_user` int NULL DEFAULT NULL,
+  `discount_created` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `discount_status` tinyint(1) NOT NULL DEFAULT 0,
+  `discount_board_unit_id` int NULL DEFAULT 0,
+  `discount_board_unit_title` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `discount_board_unit_title_short` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `discount_board_title` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `discount_group_id` int NULL DEFAULT 0,
+  `discount_discipline_stitle` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `discount_board_total_marks` int UNSIGNED NULL DEFAULT 0,
+  PRIMARY KEY (`discount_id`) USING BTREE,
+  INDEX `discount_discipline_id`(`discount_discipline_id` ASC) USING BTREE,
+  INDEX `discount_campus_id`(`discount_campus_id` ASC) USING BTREE,
+  INDEX `discount_project_id`(`discount_project_id` ASC) USING BTREE,
+  INDEX `discount_session_id`(`discount_session_id` ASC) USING BTREE,
+  INDEX `discount_board_unit_title_short`(`discount_board_unit_title_short` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 71531 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

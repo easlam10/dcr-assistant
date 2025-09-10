@@ -1,0 +1,31 @@
+Meta Description for tbl_companies
+Table Purpose: This is a reference table that maintains information about educational companies, organizations, and institutional entities within the educational network. It serves as a master data table for managing corporate entities that may own, operate, or be associated with different educational campuses, programs, or services. Based on the sample data, it tracks educational service providers like TETBL (The Educational Torch Bearers), PREPS (KIPS Preparations), and QBL (Quality Brands).
+Column Semantics & Description:
+
+company_id: Primary key. The unique internal identifier for each company.
+company_title: The short name or acronym of the company (e.g., "TETBL", "PREPS", "QBL").
+company_description: The full legal or business name of the company (e.g., "The Educational Torch Bearers (Pvt) Limited").
+company_year: The year when the company was established or started operations (e.g., 2016, 2019).
+company_person: The name of a key contact person or representative for the company (currently NULL in sample data, suggesting this field may be optional).
+company_status: Boolean flag indicating whether this company record is currently active (1) or inactive (0) in the system.
+
+Relationships:
+
+May be referenced by campus, project, or institutional management tables
+Likely linked to organizational hierarchy and administrative structures
+
+
+
+Schema: 
+
+DROP TABLE IF EXISTS `tbl_companies`;
+CREATE TABLE `tbl_companies`  (
+  `company_id` int NOT NULL AUTO_INCREMENT,
+  `company_title` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL,
+  `company_description` varchar(250) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `company_year` int NULL DEFAULT 0,
+  `company_person` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `company_status` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`company_id`) USING BTREE,
+  INDEX `company_title`(`company_title` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 29 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

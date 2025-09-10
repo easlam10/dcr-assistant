@@ -1,0 +1,69 @@
+Meta Description for tbl_ec_applicant_monthly_fee
+Table Purpose: This is a detailed monthly fee breakdown table that calculates and tracks day-wise and month-wise fee structures for EC program students. It manages pro-rated fee calculations based on actual days of attendance, supports different fee slabs, and tracks monthly payment status. The table enables precise fee calculations for students who join mid-month or have irregular attendance patterns.
+Column Semantics & Description:
+
+id: Primary key. The unique internal identifier for each monthly fee record.
+pkg_id (Foreign Key -> tbl_ec_applicant_package:pkg_id): Links to the student's fee package.
+amf_year, amf_month: The year and month this fee calculation applies to (e.g., "2024", "8").
+amf_date, amf_expiary: Fee calculation date and expiry date.
+amf_a_reg: Student registration number for quick reference.
+amf_days_fee: Number of days for fee calculation (e.g., "11" days in samples).
+amf_slabs: Fee calculation method/slab (4 in samples, likely indicating daily calculation method).
+Detailed Fee Breakdown (Sample totals: 5582, 4961, 5635):
+
+amf_adm_fee: Admission fee component (1500 in samples)
+amf_base_fee: Base fee portion (533 in samples)
+amf_tuition_fee: Tuition fee portion (varies: 3318, 2697, 3371)
+amf_ac_fee: AC charges portion (231 in samples)
+amf_sum_of_fee: Total calculated fee for the month
+
+
+Payment and Status Management:
+
+amf_is_paid: Payment status flag (1 = paid in samples)
+request_form: Form type used ("Admission Form" in samples)
+re_admission_flag, admission_form_flag: Special status flags
+amf_updated_from_attendance: Whether fee was adjusted based on attendance
+
+
+days_in_month: Total days in the month for calculation (31 in samples)
+Audit Fields: created_on, created_by, updated_on, updated_by for tracking changes
+
+Relationships:
+
+tbl_ec_applicant_package (via pkg_id)
+Used for generating detailed monthly fee statements
+Supports attendance-based fee calculations
+
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_ec_applicant_monthly_fee`;
+CREATE TABLE `tbl_ec_applicant_monthly_fee`  (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `pkg_id` int NULL DEFAULT 0,
+  `amf_year` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `amf_month` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `amf_date` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `amf_expiary` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `amf_a_reg` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `amf_days_fee` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `amf_slabs` smallint NULL DEFAULT 4,
+  `amf_adm_fee` int NULL DEFAULT 0,
+  `amf_base_fee` int NULL DEFAULT 0,
+  `amf_tuition_fee` int NULL DEFAULT 0,
+  `amf_ac_fee` int NULL DEFAULT 0,
+  `amf_sum_of_fee` int NULL DEFAULT 0,
+  `amf_is_paid` tinyint NULL DEFAULT 0,
+  `request_form` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `re_admission_flag` tinyint NULL DEFAULT 0,
+  `days_in_month` int NULL DEFAULT 30,
+  `admission_form_flag` tinyint NULL DEFAULT 0,
+  `amf_updated_from_attendance` tinyint NULL DEFAULT 0,
+  `status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `created_on` datetime NULL DEFAULT NULL,
+  `created_by` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `updated_on` datetime NULL DEFAULT NULL,
+  `updated_by` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 790475 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci;

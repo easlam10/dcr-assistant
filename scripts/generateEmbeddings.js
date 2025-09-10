@@ -8,7 +8,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { MongoClient } from "mongodb";
-import { pipeline, env } from "@xenova/transformers";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import dotenv from "dotenv";
 import mysql from "mysql2/promise";
 
@@ -44,8 +44,8 @@ const MYSQL_CONFIG = {
 };
 
 // Embedding model configuration
-const MODEL_NAME = "Xenova/all-MiniLM-L6-v2"; // Lightweight but effective model
-const EMBEDDING_DIMENSION = 384;
+const MODEL_NAME = "embedding-001"; // Gemini embedding model
+const EMBEDDING_DIMENSION = 768; // Gemini embeddings have 768 dimensions
 
 /**
  * Initialize MongoDB connection
@@ -150,32 +150,40 @@ async function getTableRowCount(connection, tableName) {
 }
 
 /**
- * Initialize the embedding pipeline
+ * Initialize the Gemini AI client for embeddings
  */
 async function initializeEmbeddingPipeline() {
   try {
-    console.log("🚀 Initializing embedding pipeline...");
+    console.log("🚀 Initializing Gemini AI for embeddings...");
 
-    // Set environment to avoid downloading models to user's home directory
-    env.cacheDir = path.join(__dirname, "../.cache");
-    console.log("📁 Cache directory set to:", env.cacheDir);
+    // Check if API key is available
+    if (!process.env.GEMINI_API_KEY) {
+      throw new Error("GEMINI_API_KEY is required in environment variables");
+    }
 
-    const embedder = await pipeline("feature-extraction", MODEL_NAME);
-    console.log("✅ Embedding pipeline initialized");
-    return embedder;
+    // Initialize Gemini AI client
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+    console.log("✅ Gemini AI client initialized successfully");
+    return genAI;
   } catch (error) {
-    console.error("❌ Failed to initialize embedding pipeline:", error.message);
+    console.error("❌ Failed to initialize Gemini AI client:", error.message);
     throw error;
   }
 }
 
 /**
- * Generate embedding for a text
+ * Generate embedding for a text using Gemini AI
  */
-async function generateEmbedding(embedder, text) {
+async function generateEmbedding(genAI, text) {
   try {
-    const output = await embedder(text, { pooling: "mean", normalize: true });
-    return Array.from(output.data);
+    // Get the embedding model
+    const model = genAI.getGenerativeModel({ model: "embedding-001" });
+
+    // Generate embedding
+    const result = await model.embedContent(text);
+    const embedding = result.embedding.values;
+
+    return Array.from(embedding);
   } catch (error) {
     console.error("❌ Failed to generate embedding:", error.message);
     throw error;
@@ -183,7 +191,7 @@ async function generateEmbedding(embedder, text) {
 }
 
 /**
- * Read table description files
+ * Read table description files and separate description from schema
  */
 function readTableDescriptions() {
   const descriptionsDir = path.join(__dirname, "../tableDescriptions");
@@ -200,9 +208,20 @@ function readTableDescriptions() {
       const filePath = path.join(descriptionsDir, file);
       const content = fs.readFileSync(filePath, "utf8");
 
+      // Separate description from schema
+      const schemaStartIndex = content.indexOf("Schema:");
+      let description = content;
+      let schema = null;
+
+      if (schemaStartIndex !== -1) {
+        description = content.substring(0, schemaStartIndex).trim();
+        schema = content.substring(schemaStartIndex).trim();
+      }
+
       tableDescriptions.push({
         tableName,
-        content,
+        description,
+        schema,
         filePath,
       });
     }
@@ -214,11 +233,7 @@ function readTableDescriptions() {
 /**
  * Process table descriptions and generate embeddings
  */
-async function processTableDescriptions(
-  embedder,
-  mysqlConnection,
-  mongoClient
-) {
+async function processTableDescriptions(genAI, mysqlConnection, mongoClient) {
   const db = mongoClient.db(DB_NAME);
   const collection = db.collection(COLLECTION_NAME);
 
@@ -241,33 +256,32 @@ async function processTableDescriptions(
         table.tableName
       );
 
-      // Generate embedding for description + schema
-      const combinedText = `${
-        table.content
-      }\n\nActual Schema:\n${JSON.stringify(actualSchema, null, 2)}`;
-      const embedding = await generateEmbedding(embedder, combinedText);
+      // Generate embedding ONLY for tableName + description (not schema)
+      const embeddingText = `${table.tableName}: ${table.description}`;
+      const embedding = await generateEmbedding(genAI, embeddingText);
 
-      // Create document for MongoDB
+      // Create document for MongoDB - includes schema for SQL generation but embedding is only from name+description
       const document = {
         tableName: table.tableName,
-        description: table.content,
-        actualSchema: actualSchema,
-        embedding: embedding,
+        description: table.description,
+        schema: table.schema, // Store the text schema for reference
+        actualSchema: actualSchema, // Store the extracted actual schema with sample data
+        embedding: embedding, // Generated only from tableName + description
         metadata: {
           filePath: table.filePath,
           embeddingDimension: EMBEDDING_DIMENSION,
           model: MODEL_NAME,
           createdAt: new Date(),
-          fileSize: table.content.length,
-          hasSchema: !!actualSchema,
+          descriptionSize: table.description.length,
+          hasSchema: !!table.schema,
+          hasActualSchema: !!actualSchema,
+          embeddingSource: "tableName + description only",
         },
       };
 
       embeddings.push(document);
       console.log(
-        `✅ Generated embedding for ${table.tableName} (${
-          embedding.length
-        } dimensions) with schema: ${!!actualSchema}`
+        `✅ Generated embedding for ${table.tableName} (${embedding.length} dimensions) - TableName + Description only`
       );
     } catch (error) {
       console.error(`❌ Failed to process ${table.tableName}:`, error.message);
@@ -335,12 +349,10 @@ async function testVectorSearch(client) {
 
     console.log("🧪 Testing vector similarity search...");
 
-    // Simple cosine similarity search (MongoDB Atlas vector search would be more efficient)
+    // Simple cosine similarity search
     const testQuery = "student information";
-    const testEmbedding = await generateEmbedding(
-      await pipeline("feature-extraction", MODEL_NAME),
-      testQuery
-    );
+    const testGenAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+    const testEmbedding = await generateEmbedding(testGenAI, testQuery);
 
     // Find similar tables using cosine similarity
     const allTables = await collection.find({}).toArray();
@@ -410,11 +422,11 @@ async function main() {
     mongoClient = await connectToMongoDB();
     mysqlConnection = await connectToMySQL();
 
-    // Initialize embedding pipeline
-    const embedder = await initializeEmbeddingPipeline();
+    // Initialize Gemini AI client
+    const genAI = await initializeEmbeddingPipeline();
 
     // Process table descriptions with schema
-    await processTableDescriptions(embedder, mysqlConnection, mongoClient);
+    await processTableDescriptions(genAI, mysqlConnection, mongoClient);
 
     // Create vector index
     await createVectorIndex(mongoClient);

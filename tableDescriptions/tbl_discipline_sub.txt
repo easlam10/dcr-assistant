@@ -1,0 +1,32 @@
+Meta Description for tbl_discipline_sub
+Table Purpose: This is a hierarchical academic structure table that defines specialized sub-disciplines or concentrations within major disciplines. It provides granular academic classification beyond the main discipline level, allowing for specific tracks like "F.A." and "F.A. (IT)" within broader academic categories. This enables detailed academic pathway management and specialized program offerings.
+Column Semantics & Description:
+
+discipline_sid: Primary key. The unique internal identifier for each sub-discipline.
+discipline_stitle: The official name of the sub-discipline (e.g., "F.A.", "F.A. (IT)").
+discipline_sdescription: Additional details about the sub-discipline (currently NULL in samples, suggesting titles may be self-explanatory).
+discipline_id (Foreign Key -> tbl_discipline:discipline_id): Links this sub-discipline to its parent discipline, creating a hierarchical academic structure.
+discipline_sstatus: Boolean flag indicating whether this sub-discipline is currently active (1) or inactive (0).
+created_by: The system user ID who created this sub-discipline record.
+created_on: Timestamp indicating when this sub-discipline was created.
+
+Relationships:
+
+tbl_discipline (via discipline_id) - Parent discipline relationship
+tbl_applicants (via a_discipline_sid) - Student sub-discipline assignments
+Academic structure and curriculum management tables
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_discipline_sub`;
+CREATE TABLE `tbl_discipline_sub`  (
+  `discipline_sid` int NOT NULL AUTO_INCREMENT,
+  `discipline_stitle` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL,
+  `discipline_sdescription` varchar(250) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `discipline_id` int NULL DEFAULT NULL,
+  `discipline_sstatus` tinyint(1) NOT NULL DEFAULT 1,
+  `created_by` int NOT NULL DEFAULT 1,
+  `created_on` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`discipline_sid`) USING BTREE,
+  INDEX `discipline_id`(`discipline_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 387 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

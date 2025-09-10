@@ -1,0 +1,62 @@
+Meta Description for tbl_applicant_status
+Table Purpose: This is a historical tracking table that maintains a comprehensive audit trail of all status changes and significant events in an applicant's journey through the admission and enrollment process. It captures every state transition, administrative action, and milestone in the applicant lifecycle, providing complete traceability and accountability for student record management.
+Column Semantics & Description:
+
+a_status_id: Primary key. The unique internal identifier for each status record entry.
+a_status_no (Foreign Key -> tbl_applicants:a_no): Links to the specific applicant this status change applies to.
+a_status_reg: The applicant's registration number at the time of this status change.
+a_status_session: The academic session during which this status change occurred.
+a_status_project: The project ID associated with this status change (if applicable).
+a_status_campus: The campus ID where this status change took place.
+a_status_program: The program ID relevant to this status change.
+a_status_discipline: The discipline ID associated with this status change.
+a_status_discipline_sub: The sub-discipline ID relevant to this status change.
+a_status_admission_type: The admission type ID applicable during this status change.
+a_status_section: The section/class assignment relevant to this status change.
+a_status_description: A detailed narrative description of what happened during this status change event.
+a_status_date: The official date when this status change took effect.
+a_status_state: Boolean flag indicating the current state (active/inactive) of this status record.
+a_status_type: Categorizes the type of status change (e.g., "ADMISSION", "WITHDRAWAL", "TRANSFER", "FREEZE", "PROMOTION").
+a_status_reason: Detailed explanation of why this status change occurred, including administrative or academic reasons.
+a_status_amount: Financial amount associated with this status change (fees, refunds, penalties, etc.).
+a_status_by: The system user ID who initiated or processed this status change.
+a_status_on: System timestamp of when this status record was created.
+a_status: Boolean flag indicating if this status record is currently active in the system.
+a_un_freeze_date: Specific date when a frozen status will be automatically unfrozen (used for temporary suspensions).
+a_total_freeze_month: Text field storing information about the total duration of freeze periods in months.
+
+Relationships:
+
+tbl_applicants (via a_status_no)
+tbl_users (via a_status_by)
+References to various lookup tables through the status fields (campuses, programs, disciplines, etc.)
+
+
+Schema: 
+
+DROP TABLE IF EXISTS `tbl_applicant_status`; 
+CREATE TABLE `tbl_applicant_status`  (
+  `a_status_id` int NOT NULL AUTO_INCREMENT,
+  `a_status_no` int NOT NULL COMMENT 'a_no',
+  `a_status_reg` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL,
+  `a_status_session` int NULL DEFAULT 0,
+  `a_status_project` int NULL DEFAULT 0,
+  `a_status_campus` int NULL DEFAULT 0,
+  `a_status_program` int NULL DEFAULT 0,
+  `a_status_discipline` int NULL DEFAULT 0,
+  `a_status_discipline_sub` int NULL DEFAULT 0,
+  `a_status_admission_type` int NULL DEFAULT 0,
+  `a_status_section` int NULL DEFAULT 0,
+  `a_status_description` varchar(1000) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `a_status_date` datetime NULL DEFAULT NULL,
+  `a_status_state` tinyint(1) NULL DEFAULT 0,
+  `a_status_type` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `a_status_reason` varchar(1000) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `a_status_amount` int NULL DEFAULT 0,
+  `a_status_by` int NULL DEFAULT 0,
+  `a_status_on` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+  `a_status` tinyint(1) NOT NULL DEFAULT 1,
+  `a_un_freeze_date` datetime NULL DEFAULT NULL,
+  `a_total_freeze_month` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  PRIMARY KEY (`a_status_id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 55789 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

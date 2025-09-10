@@ -1,0 +1,38 @@
+Meta Description for tbl_boards
+Table Purpose: This is a reference/lookup table that maintains information about educational boards and examination bodies (e.g., Federal Board, Punjab Board, Cambridge, etc.). It serves as a master data table for standardizing board information used in student academic records, previous education details, and examination management systems.
+Column Semantics & Description:
+
+board_id: Primary key. The unique internal identifier for each educational board.
+board_group_title: The full name of the board group or umbrella organization (e.g., "Board of Intermediate and Secondary Education").
+board_group_short: A short abbreviation for the board group (e.g., "BISE").
+board_title: The complete official name of the specific board (e.g., "Board of Intermediate and Secondary Education, Lahore").
+board_short: A concise abbreviation or short code for the board (e.g., "BISEL").
+board_description: Additional details about the board, including its jurisdiction, specialties, or other relevant information.
+board_create_by: The system user ID who created this board record.
+board_created_on: Timestamp indicating when this board was added to the system.
+board_status: Boolean flag indicating whether this board is currently active (1) or inactive (0) in the system.
+
+Relationships:
+
+Referenced by student academic records and previous education tables
+tbl_users (via board_create_by)
+
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_boards`;
+CREATE TABLE `tbl_boards`  (
+  `board_id` int NOT NULL AUTO_INCREMENT,
+  `board_group_title` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `board_group_short` varchar(5) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `board_title` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL,
+  `board_short` varchar(5) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `board_description` varchar(250) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `board_create_by` int NULL DEFAULT 0,
+  `board_created_on` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+  `board_status` tinyint(1) NULL DEFAULT 1,
+  PRIMARY KEY (`board_id`) USING BTREE,
+  INDEX `board_title`(`board_title`) USING BTREE
+) ENGINE = MyISAM AUTO_INCREMENT = 31 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;
+
+

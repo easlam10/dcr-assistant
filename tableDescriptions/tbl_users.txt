@@ -1,0 +1,93 @@
+Meta Description for tbl_users
+Table Purpose: This is the central authentication and authorization table for the entire system. It stores the login credentials (u_id, u_pass) and system access permissions for all users, including staff, administrators, and possibly parents/students. It defines what areas of the system a user can access and what actions they can perform based on their role and organizational attributes.
+
+Column Semantics & Description:
+
+u_no: Primary key. The unique internal identifier for the user account.
+
+u_id: The unique username used for logging into the system.
+
+u_pass: The encrypted password for the account.
+
+u_f_name, u_l_name: The name of the user.
+
+u_type_id (FK -> tbl_user_types:u_type_id - inferred): Defines the user's role and overall permissions.
+
+Organizational Context: u_designation_id, u_department_id, u_campus_id: Links the user to their organizational position.
+
+u_multicampus: A flag indicating if the user has access to multiple campuses.
+
+Access Control Fields: u_access_area, u_access_region, u_access_project, u_access_zone, u_is_hod, u_is_rm, u_is_zm, u_is_accountant: These fields finely tune the user's access rights within the system.
+
+u_s_no (FK -> tbl_staff_basic:s_no): Links the user account to a specific staff member's record.
+
+u_status: The active/inactive status of the user account.
+
+u_created_on, u_created_by, u_modified_on, u_modified_by: Comprehensive audit fields.
+
+Administrative Fields:
+
+u_status, u_created_on, u_created_by, u_modified_on, u_modified_by
+
+Relationships:
+
+tbl_staff_basic (via u_s_no)
+
+tbl_user_types (via u_type_id - inferred)
+
+tbl_designation (via u_designation_id - inferred)
+
+tbl_departments (via u_department_id - inferred)
+
+tbl_campuses (via u_campus_id)
+
+Used by the system login/authentication process and to control authorization for every module within the ERP.
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_users`;
+CREATE TABLE `tbl_users`  (
+  `u_no` int NOT NULL AUTO_INCREMENT,
+  `u_id` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `u_pass` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `u_f_name` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `u_l_name` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `u_type_id` int NOT NULL,
+  `u_designation_id` int NULL DEFAULT NULL,
+  `u_department_id` int NULL DEFAULT NULL,
+  `u_campus_id` int NULL DEFAULT NULL,
+  `u_doc` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+  `u_multicampus` tinyint NOT NULL DEFAULT 0,
+  `u_status` tinyint NOT NULL DEFAULT 0,
+  `u_image` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `client_ip` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `u_remarks` varchar(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `u_access_area` tinyint NOT NULL DEFAULT 0 COMMENT '0=ETP/Academy, 1=Colleges, 2=Schools, 3=All',
+  `u_access_region` tinyint NOT NULL DEFAULT 0,
+  `u_access_project` tinyint NOT NULL DEFAULT 0,
+  `u_s_no` int NULL DEFAULT 0 COMMENT 'tbl_staff:s_no',
+  `u_e_no` int NULL DEFAULT 0,
+  `u_is_hod` tinyint NULL DEFAULT 0 COMMENT 'is HOD or Supervisor?',
+  `u_access_zone` smallint NULL DEFAULT 0,
+  `u_is_rm` tinyint(1) NULL DEFAULT 0,
+  `u_is_zm` tinyint(1) NULL DEFAULT 0,
+  `u_is_accountant` tinyint(1) NULL DEFAULT 0,
+  `u_is_director_reports` tinyint(1) NULL DEFAULT 0,
+  `u_modified_on` datetime NULL DEFAULT NULL,
+  `u_modified_by` int NULL DEFAULT 0,
+  `u_created_by` int NULL DEFAULT 0,
+  PRIMARY KEY (`u_no`) USING BTREE,
+  UNIQUE INDEX `u_id`(`u_id` ASC) USING BTREE,
+  INDEX `u_pass`(`u_pass` ASC) USING BTREE,
+  INDEX `u_type_id`(`u_type_id` ASC) USING BTREE,
+  INDEX `u_designation_id`(`u_designation_id` ASC) USING BTREE,
+  INDEX `u_department_id`(`u_department_id` ASC) USING BTREE,
+  INDEX `u_campus_id`(`u_campus_id` ASC) USING BTREE,
+  INDEX `u_access_area`(`u_access_area` ASC) USING BTREE,
+  INDEX `u_multicampus`(`u_multicampus` ASC) USING BTREE,
+  INDEX `u_access_region`(`u_access_region` ASC) USING BTREE,
+  INDEX `u_access_project`(`u_access_project` ASC) USING BTREE,
+  INDEX `u_s_no`(`u_s_no` ASC) USING BTREE,
+  INDEX `u_access_zone`(`u_access_zone` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 9913 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;

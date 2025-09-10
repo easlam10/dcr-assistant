@@ -1,0 +1,36 @@
+Meta Description for tbl_departments
+Table Purpose: This is an organizational structure table that defines the various administrative and academic departments within the educational institution. It manages the hierarchical departmental structure used for staff assignments, administrative organization, and institutional management. The sample data shows executive levels like "Managing Director" and "Directorate of Finance", indicating this covers both administrative and operational departments.
+Column Semantics & Description:
+
+dept_no: Primary key. The unique internal identifier for each department.
+dept_id: A department code or identifier used for quick reference and integration with other systems.
+dept_short_name: The abbreviated or common name of the department (e.g., "Managing Director", "Directorate of Finance").
+dept_long_name: The full official name of the department, often identical to the short name for executive positions.
+dept_description: Additional details about the department's role, responsibilities, or scope.
+dept_status: Boolean flag indicating whether this department is currently active (1) or inactive (0). Note: Sample data shows status 0, suggesting these may be historical or restructured departments.
+created_on: Timestamp indicating when this department record was created in the system.
+
+Relationships:
+
+Referenced by staff/employee tables for departmental assignments
+May link to organizational hierarchy and reporting structures
+Used in administrative workflows and approval processes
+
+
+Schema: 
+
+-- ----------------------------
+DROP TABLE IF EXISTS `tbl_departments`;
+CREATE TABLE `tbl_departments`  (
+  `dept_no` int NOT NULL AUTO_INCREMENT,
+  `dept_id` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `dept_short_name` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `dept_long_name` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `dept_description` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `dept_status` tinyint NOT NULL DEFAULT 1,
+  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`dept_no`) USING BTREE,
+  UNIQUE INDEX `dept_no`(`dept_no` ASC) USING BTREE,
+  INDEX `dept_id`(`dept_id` ASC) USING BTREE,
+  INDEX `dept_short_name`(`dept_short_name` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 124 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;

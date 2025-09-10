@@ -1,0 +1,28 @@
+Meta Description for tbl_grades
+Table Purpose: This is an academic grading system table that defines the grade boundaries and letter grades used for student assessment within specific projects or programs. It establishes the grading scale by mapping percentage ranges to letter grades, enabling standardized academic evaluation across the institution.
+Column Semantics & Description:
+
+grade_id: Primary key. The unique internal identifier for each grade definition.
+grade_project_id: Links this grading scheme to a specific project or program type.
+grade_min, grade_max: The percentage range boundaries for this grade (e.g., 90-100% and 80-89.9% for A+ grades in samples).
+grade_title: The letter grade or grade designation (e.g., "A+" in samples).
+grade_status: Boolean flag indicating whether this grade definition is currently active (1) or inactive (0).
+
+Relationships:
+
+tbl_projects (via grade_project_id)
+Used by academic assessment and result calculation systems
+Referenced in student transcript and result generation
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_grades`;
+CREATE TABLE `tbl_grades`  (
+  `grade_id` int NOT NULL AUTO_INCREMENT,
+  `grade_project_id` int NOT NULL DEFAULT 0,
+  `grade_min` float NOT NULL DEFAULT 0,
+  `grade_max` float NOT NULL DEFAULT 0,
+  `grade_title` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `grade_status` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`grade_id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 17 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci;

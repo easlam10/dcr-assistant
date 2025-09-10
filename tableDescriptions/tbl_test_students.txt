@@ -1,0 +1,95 @@
+Meta Description for tbl_test_students
+Table Purpose: This is a high-volume transactional table that stores the individual results of every student for every test they take. It is the core of the assessment system, recording obtained marks, test metadata (type, total marks), and the full academic context. It supports functionalities like grade entry, progress tracking, and performance analysis.
+
+Column Semantics & Description:
+
+test_no: Primary key. A unique, auto-incrementing identifier for each test result.
+
+test_a_no (FK -> tbl_students:a_no - inferred): Links to the student record.
+
+Contextual Foreign Keys: test_campus_id, test_session_id, test_program_id, test_discipline_id, test_section_id, test_roster_id, test_subject_id, test_teacher_id: Provide the complete academic context for the test result.
+
+test_type: The category of test (e.g., 'UNIT').
+
+test_number: The instance number of the test (e.g., 7 for the 7th unit test).
+
+test_total_marks: The maximum possible marks for this test.
+
+test_obtained_marks: The marks obtained by the student.
+
+test_created_on, test_created_by: Audit fields for grade entry.
+
+is_uploaded, is_posted_to_cm, is_checked_by_cm: Status flags indicating the processing and verification state of the result.
+
+test_status: The active status of the result record.
+
+Administrative Fields:
+
+test_created_on, test_created_by, test_status, is_uploaded, is_posted_to_cm, is_checked_by_cm
+
+Relationships:
+
+tbl_students (via test_a_no - inferred)
+
+tbl_campuses (via test_campus_id)
+
+tbl_sessions (via test_session_id)
+
+tbl_programs (via test_program_id)
+
+tbl_discipline (via test_discipline_id)
+
+tbl_sections (via test_section_id)
+
+tbl_roster (via test_roster_id)
+
+tbl_subjects (via test_subject_id)
+
+tbl_staff_basic (via test_teacher_id)
+
+Used by the grade entry system, student and parent portals, report card generation, and academic performance analytics.
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_test_students`;
+CREATE TABLE `tbl_test_students`  (
+  `test_no` int NOT NULL AUTO_INCREMENT,
+  `test_a_no` int NULL DEFAULT 0,
+  `test_a_id` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `test_roll_number` int NULL DEFAULT 0,
+  `test_campus_id` int NULL DEFAULT 0,
+  `test_session_id` int NULL DEFAULT 0,
+  `test_program_id` int NULL DEFAULT 0,
+  `test_discipline_id` int NULL DEFAULT 0,
+  `test_section_id` int NULL DEFAULT 0,
+  `test_roster_id` int NULL DEFAULT 0,
+  `test_subject_id` int NULL DEFAULT 0,
+  `test_teacher_id` int NULL DEFAULT 0,
+  `test_datetime` datetime NULL DEFAULT NULL,
+  `test_number` int NULL DEFAULT 1,
+  `test_type` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT 'TEST',
+  `test_total_marks` int NULL DEFAULT 10,
+  `test_passing_marks` float NULL DEFAULT 0,
+  `test_obtained_marks` varchar(5) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '0',
+  `test_created_on` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+  `test_created_by` int NULL DEFAULT 0,
+  `is_uploaded` tinyint(1) NULL DEFAULT 0,
+  `test_client_ip` varchar(30) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `is_posted_to_cm` tinyint(1) NOT NULL DEFAULT 0,
+  `is_checked_by_cm` tinyint(1) NOT NULL DEFAULT 0,
+  `checked_by_cm_date` datetime NULL DEFAULT NULL,
+  `test_status` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`test_no`) USING BTREE,
+  INDEX `test_a_no`(`test_a_no` ASC) USING BTREE,
+  INDEX `test_a_id`(`test_a_id` ASC) USING BTREE,
+  INDEX `test_campus_id`(`test_campus_id` ASC) USING BTREE,
+  INDEX `test_session_id`(`test_session_id` ASC) USING BTREE,
+  INDEX `test_program_id`(`test_program_id` ASC) USING BTREE,
+  INDEX `test_discipline_id`(`test_discipline_id` ASC) USING BTREE,
+  INDEX `test_section_id`(`test_section_id` ASC) USING BTREE,
+  INDEX `test_roster_id`(`test_roster_id` ASC) USING BTREE,
+  INDEX `test_subject_id`(`test_subject_id` ASC) USING BTREE,
+  INDEX `test_teacher_id`(`test_teacher_id` ASC) USING BTREE,
+  INDEX `test_number`(`test_number` ASC) USING BTREE,
+  INDEX `test_type`(`test_type` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 16650509 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

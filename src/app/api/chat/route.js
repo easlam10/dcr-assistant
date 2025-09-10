@@ -1,18 +1,23 @@
 import { NextResponse } from "next/server";
-import {
-  initialize,
-  processMessage,
-  listSessions,
-  getConversationHistory,
-} from "@/lib/sqlProcessor";
+import ReasoningModel from "@/ai/reasoningModel";
 import { checkDatabaseConnection } from "@/lib/db";
 
-// Initialize the system when the module is loaded
-initialize().catch((error) => {
-  console.error(
-    `❌ Error initializing intelligent SQL system: ${error.message}`
-  );
-});
+// Initialize the reasoning model
+const reasoningModel = new ReasoningModel();
+let isModelReady = false;
+let initializationPromise = null;
+
+// Start initialization immediately
+initializationPromise = reasoningModel
+  .initialize()
+  .then(() => {
+    isModelReady = true;
+    console.log("✅ Reasoning Model ready");
+  })
+  .catch((error) => {
+    console.error(`❌ Error initializing reasoning model: ${error.message}`);
+    throw error;
+  });
 
 export async function POST(request) {
   try {
@@ -47,31 +52,42 @@ export async function POST(request) {
     }
     console.log("✅ Database connection verified");
 
-    // Process the message using the intelligent SQL system
-    console.log("🤖 Processing message with intelligent SQL system...");
-    const result = await processMessage(message, conversationId);
+    // Wait for model initialization if not ready
+    if (!isModelReady) {
+      console.log("⏳ Model not ready, waiting for initialization...");
+      try {
+        await initializationPromise;
+        console.log("✅ Model initialization completed");
+      } catch (error) {
+        console.error("❌ Model initialization failed:", error.message);
+        return NextResponse.json(
+          {
+            error: "Model initialization failed",
+            message: "The AI system failed to initialize. Please try again.",
+          },
+          { status: 500 }
+        );
+      }
+    }
+
+    // Process the message using the reasoning model directly
+    console.log("🤖 Processing message with reasoning model...");
+    const result = await reasoningModel.processQuery(
+      message,
+      conversationContext || []
+    );
     console.log("✅ Message processed successfully");
 
-    // Prepare response metadata from the result
-    const responseMetadata = result.metadata || {
-      conversationId: result.conversationId || conversationId,
-      timestamp: new Date().toISOString(),
-      mode: "sql",
-      cached: false,
-      contextUsed: false,
-      entitiesTracked: [],
-      conversationLength: 0,
-      rowCount: 0,
-    };
-
-    console.log("📊 Response metadata:", responseMetadata);
+    // Return the response
     console.log("📤 Sending response to client");
 
     return NextResponse.json({
+      success: true,
+      conversationId: conversationId,
       response: result.response,
-      metadata: responseMetadata,
+      intent: result.intent,
+      toolUsed: result.toolUsed,
       timestamp: new Date().toISOString(),
-      mode: "sql",
     });
   } catch (error) {
     console.error("❌ Chat API error:", error);

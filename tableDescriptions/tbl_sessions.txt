@@ -1,0 +1,108 @@
+Meta Description for tbl_sessions
+Table Purpose: This table defines the academic sessions or terms (e.g., "2021-22") within the institution. It serves as a central configuration point for the academic calendar, associating key operational parameters like duration (in weeks and lectures), a comprehensive fee structure, and enrollment limits with a specific session. This allows for fee and policy changes to be managed on a per-session basis.
+
+Column Semantics & Description:
+
+s_no: Primary key. The unique internal identifier for each session record.
+
+s_id: The academic session year identifier (e.g., 2021, 2022).
+
+s_title: The full descriptive name of the session (e.g., '2021-22').
+
+s_project_id (FK -> tbl_projects:project_id): Links to the project this session is associated with.
+
+camp_no (FK -> tbl_campuses:camp_no): Links to the primary campus for this session.
+
+p_id (FK -> tbl_programs:p_id): Links to the primary program for this session.
+
+d_id (FK -> tbl_discipline:discipline_id): Links to the primary discipline for this session.
+
+s_lec_week, s_weeks: Define the academic structure (lectures per week, total weeks).
+
+Fee Structure Fields: A complete breakdown of all fees applicable for this session, including s_fee (total), s_adm_fee, tui_fee, and numerous other specific fee components (lib_fee, ac_fee, etc.). The tui_fee_1 to tui_fee_10 fields support a detailed installment plan.
+
+s_limit: The maximum enrollment capacity for the session.
+
+s_status: The active/inactive status of the session.
+
+created_on: The timestamp when this session was created.
+
+Administrative Fields:
+
+s_status, created_on
+
+Relationships:
+
+tbl_projects (via s_project_id)
+
+tbl_campuses (via camp_no)
+
+tbl_programs (via p_id)
+
+tbl_discipline (via d_id - inferred table name)
+
+Used by academic calendar management, fee configuration, enrollment management, and reporting systems.
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_sessions`;
+CREATE TABLE `tbl_sessions`  (
+  `s_no` int NOT NULL AUTO_INCREMENT,
+  `s_id` int NULL DEFAULT NULL,
+  `s_date` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `s_time` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `s_sec` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT 'A',
+  `s_title` varchar(200) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `s_project_id` int NULL DEFAULT 0,
+  `camp_no` int NULL DEFAULT 0,
+  `p_id` int NULL DEFAULT 0,
+  `d_id` int NULL DEFAULT 0,
+  `p_group_id` int NULL DEFAULT 0,
+  `s_status` tinyint NOT NULL DEFAULT 0,
+  `s_ecet_status` tinyint(1) NOT NULL DEFAULT 0,
+  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `s_lec_week` int NULL DEFAULT 0,
+  `s_weeks` int NULL DEFAULT 0,
+  `s_adm_fee` int NULL DEFAULT 0,
+  `s_fee` int NULL DEFAULT 0,
+  `s_ac_fee` int NULL DEFAULT 0,
+  `s_paper_fee` int NULL DEFAULT 0,
+  `s_other_fee` int NULL DEFAULT 0,
+  `adm_fee` int NULL DEFAULT 0,
+  `tui_fee` int NULL DEFAULT 0,
+  `reg_fee` int NULL DEFAULT 0,
+  `sec_fee` int NULL DEFAULT 0,
+  `idc_fee` int NULL DEFAULT 0,
+  `act_fee` int NULL DEFAULT 0,
+  `com_fee` int NULL DEFAULT 0,
+  `sta_fee` int NULL DEFAULT 0,
+  `lib_fee` int NULL DEFAULT 0,
+  `cur_fee` int NULL DEFAULT 0,
+  `spo_fee` int NULL DEFAULT 0,
+  `uti_fee` int NULL DEFAULT 0,
+  `art_fee` int NULL DEFAULT 0,
+  `exa_fee` int NULL DEFAULT 0,
+  `sci_fee` int NULL DEFAULT 0,
+  `boa_fee` int NULL DEFAULT 0,
+  `ac_fee` int NULL DEFAULT 0,
+  `oth_fee` int NULL DEFAULT 0,
+  `pap_fee` int NULL DEFAULT 0,
+  `pra_fee` int NULL DEFAULT 0,
+  `tui_fee_1` int NULL DEFAULT 0,
+  `tui_fee_2` int NULL DEFAULT 0,
+  `tui_fee_3` int NULL DEFAULT 0,
+  `tui_fee_4` int NULL DEFAULT 0,
+  `tui_fee_5` int NULL DEFAULT 0,
+  `tui_fee_6` int NULL DEFAULT 0,
+  `tui_fee_7` int NULL DEFAULT 0,
+  `tui_fee_8` int NULL DEFAULT 0,
+  `tui_fee_9` int NULL DEFAULT 0,
+  `tui_fee_10` int NULL DEFAULT 0,
+  `s_limit` int NULL DEFAULT 0,
+  PRIMARY KEY (`s_no`) USING BTREE,
+  INDEX `s_id`(`s_id` ASC) USING BTREE,
+  INDEX `s_sec`(`s_sec` ASC) USING BTREE,
+  INDEX `camp_no`(`camp_no` ASC) USING BTREE,
+  INDEX `p_id`(`p_id` ASC) USING BTREE,
+  INDEX `p_group_id`(`p_group_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;

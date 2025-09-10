@@ -1,0 +1,32 @@
+Meta Description for tbl_directorate
+Table Purpose: This is an organizational hierarchy table that defines the high-level administrative divisions or directorates within the educational institution. It manages the top-level organizational structure above departments, representing major administrative divisions like "HEAD OFFICE", "DDS" (likely Directorate of Schools), and "DDC" (likely Directorate of Colleges). This table supports multi-level institutional governance and administrative organization.
+Column Semantics & Description:
+
+dr_id: Primary key. The unique internal identifier for each directorate.
+dr_title: The official name or title of the directorate (e.g., "HEAD OFFICE", "DDS", "DDC", "EC OUTSTATION").
+dr_location: The physical location or address of the directorate headquarters (currently empty in sample data, suggesting centralized or virtual directorates).
+dr_sort_order: A numerical value for controlling the display order or hierarchy ranking of directorates in lists and organizational charts.
+dr_created_on: Timestamp indicating when this directorate was established in the system.
+dr_created_by: The system user ID who created this directorate record.
+dr_status: Boolean flag indicating whether this directorate is currently active (1) or inactive (0).
+
+Relationships:
+
+May be referenced by departments, campuses, or administrative units
+Links to organizational reporting structures
+Used in multi-level approval workflows and administrative processes
+
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_directorate`;
+CREATE TABLE `tbl_directorate`  (
+  `dr_id` int NOT NULL AUTO_INCREMENT,
+  `dr_title` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL,
+  `dr_location` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL,
+  `dr_sort_order` int NOT NULL DEFAULT 0,
+  `dr_created_on` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `dr_created_by` int NOT NULL DEFAULT 0,
+  `dr_status` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`dr_id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

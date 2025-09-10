@@ -1,0 +1,80 @@
+Meta Description for tbl_roster
+Table Purpose: This is a critical transactional table that represents the official class roster or enrollment record. It captures the precise relationship between a student (roster_a_no), the specific class section (roster_sec_no) they are enrolled in, and the academic context (session, program, discipline). It is the definitive source for answering "who is in which class?" and is fundamental for attendance tracking, academic reporting, and teacher assignments.
+
+Column Semantics & Description:
+
+roster_id: Primary key. A unique, auto-incrementing identifier for each enrollment record.
+
+roster_a_no: The application or admission number of the student. This is the key identifier linking to the student record.
+
+roster_roll_no: The student's roll number within the section.
+
+roster_roll_text: An optional text-based roll number identifier.
+
+roster_sec_no (FK -> tbl_sections:sec_no): Links to the specific class section the student is enrolled in.
+
+Contextual Foreign Keys: roster_session_id, roster_discipline_id, roster_program_id, roster_campus_id: These provide the academic context for the enrollment and are likely redundant with the section data but stored for performance or historical integrity.
+
+roster_staff_id: Likely a foreign key to a staff/teacher table, potentially indicating a homeroom teacher or primary instructor for the student.
+
+roster_sub_id: Likely a foreign key to a subjects table, potentially indicating a specific subject for this enrollment (if the roster is at a subject-level).
+
+roster_created_by: The user ID who created this roster entry.
+
+roster_created_on: The timestamp when the student was enrolled in the section.
+
+roster_status: The status of the enrollment (e.g., Active, Dropped, Completed).
+
+Administrative Fields:
+
+roster_created_by, roster_created_on, roster_status
+
+Relationships:
+
+tbl_students (via roster_a_no - inferred table name)
+
+tbl_sections (via roster_sec_no)
+
+tbl_sessions (via roster_session_id - inferred)
+
+tbl_discipline (via roster_discipline_id - inferred)
+
+tbl_programs (via roster_program_id)
+
+tbl_campuses (via roster_campus_id - inferred)
+
+tbl_staff (via roster_staff_id - inferred)
+
+tbl_subjects (via roster_sub_id - inferred)
+
+Used by attendance systems, gradebooks, academic transcripts, class lists, and student information portals.
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_roster`;
+CREATE TABLE `tbl_roster`  (
+  `roster_id` bigint NOT NULL AUTO_INCREMENT,
+  `roster_a_no` int NOT NULL,
+  `roster_roll_no` int NOT NULL,
+  `roster_roll_text` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `roster_sec_no` int NULL DEFAULT NULL COMMENT 'tbl_sections:sec_no',
+  `roster_session_id` int NULL DEFAULT NULL,
+  `roster_discipline_id` int NULL DEFAULT NULL,
+  `roster_program_id` int NULL DEFAULT NULL,
+  `roster_campus_id` int NULL DEFAULT NULL,
+  `roster_staff_id` int NULL DEFAULT NULL,
+  `roster_sub_id` int NULL DEFAULT NULL,
+  `roster_created_by` int NOT NULL DEFAULT 1,
+  `roster_created_on` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `roster_status` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`roster_id`) USING BTREE,
+  INDEX `roster_a_no`(`roster_a_no`) USING BTREE,
+  INDEX `roster_roll_no`(`roster_roll_no`) USING BTREE,
+  INDEX `roster_sec_no`(`roster_sec_no`) USING BTREE,
+  INDEX `roster_session_id`(`roster_session_id`) USING BTREE,
+  INDEX `roster_discipline_id`(`roster_discipline_id`) USING BTREE,
+  INDEX `roster_program_id`(`roster_program_id`) USING BTREE,
+  INDEX `roster_campus_id`(`roster_campus_id`) USING BTREE,
+  INDEX `roster_staff_id`(`roster_staff_id`) USING BTREE,
+  INDEX `roster_sub_id`(`roster_sub_id`) USING BTREE
+) ENGINE = MyISAM AUTO_INCREMENT = 511526 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;

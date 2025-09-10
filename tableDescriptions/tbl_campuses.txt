@@ -28,3 +28,45 @@ Relationships:
 tbl_zones (via camp_zone_id)
 
 tbl_staff (via camp_manager_id, camp_amanager_id)
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_campuses`;
+CREATE TABLE `tbl_campuses`  (
+  `camp_no` int NOT NULL AUTO_INCREMENT,
+  `camp_id` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `camp_title` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `camp_address` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `camp_city` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT 'LAHORE',
+  `camp_country` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT 'PAKISTAN',
+  `camp_manager_id` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT '0',
+  `camp_amanager_id` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT '0',
+  `camp_status` tinyint NOT NULL DEFAULT 1,
+  `camp_contact1` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `camp_contact2` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `camp_contact3` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `camp_email` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `camp_type` tinyint NULL DEFAULT 0 COMMENT '1=ET, 2=EC, 3=School, 4=College, 21=EC+ET',
+  `camp_zone_id` int NULL DEFAULT 1 COMMENT 'tbl_zones:zone_id',
+  `camp_company_id` int NULL DEFAULT 1 COMMENT '1:TETBL, 3:QBL',
+  `camp_satellite` tinyint(1) NULL DEFAULT 0,
+  `camp_reality` tinyint(1) NULL DEFAULT 1 COMMENT 'Is campus real?',
+  `camp_hr_limit_management` int NULL DEFAULT 0,
+  `camp_hr_limit_faculty` int NULL DEFAULT 0,
+  `camp_remarks` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `camp_gender` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT 'BOYS',
+  `camp_region_id` tinyint NULL DEFAULT 0,
+  `is_sms_campaign_allowed` tinyint(1) NULL DEFAULT 0,
+  `camp_sms_quota` int NULL DEFAULT 0,
+  `camp_sms_quota_remaining` int NULL DEFAULT 0,
+  `camp_sms_quota_start` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `camp_sms_quota_end` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `camp_abbr` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  PRIMARY KEY (`camp_no`) USING BTREE,
+  UNIQUE INDEX `camp_no`(`camp_no` ASC) USING BTREE,
+  INDEX `camp_id`(`camp_id` ASC) USING BTREE,
+  INDEX `camp_type`(`camp_type` ASC) USING BTREE,
+  INDEX `camp_zone_id`(`camp_zone_id` ASC) USING BTREE,
+  INDEX `camp_company_id`(`camp_company_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 601 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;

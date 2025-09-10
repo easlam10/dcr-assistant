@@ -1,0 +1,51 @@
+Meta Description for tbl_program_subjects
+Table Purpose: This is a curriculum mapping table that defines which subjects are offered within specific academic programs, disciplines, and admission types. It establishes the subject-program relationships that form the foundation of academic curriculum management, course scheduling, and student enrollment processes. This table enables flexible curriculum design by allowing different subject combinations for various program pathways.
+Column Semantics & Description:
+
+ps_id: Primary key. The unique internal identifier for each program-subject relationship.
+ps_p_id (FK -> tbl_programs:p_id): Links to the specific academic program.
+ps_discipline_id: The main discipline this subject mapping belongs to.
+ps_discipline_sid (FK -> tbl_discipline_sub:discipline_sid): The sub-discipline or specialization.
+ps_adm_id (FK -> tbl_admission_type:adm_id): The admission type this subject combination is available for.
+ps_s_no: Session or academic year identifier.
+ps_sub_id (FK -> tbl_subjects:sub_id): Links to the specific subject being offered in this program.
+Administrative Fields:
+
+ps_created_by: The user who created this program-subject relationship
+ps_created_on: When this mapping was established
+ps_status: Whether this relationship is currently active
+
+
+
+Relationships:
+
+tbl_programs (via ps_p_id)
+tbl_discipline (via ps_discipline_id)
+tbl_discipline_sub (via ps_discipline_sid)
+tbl_admission_type (via ps_adm_id)
+tbl_subjects (via ps_sub_id)
+Used by curriculum management, course scheduling, and enrollment systems
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_program_subjects`;
+CREATE TABLE `tbl_program_subjects`  (
+  `ps_id` int NOT NULL AUTO_INCREMENT COMMENT 'Program_Subjects',
+  `ps_p_id` int NULL DEFAULT 0 COMMENT 'tbl_programs:p_id',
+  `ps_discipline_id` int NULL DEFAULT 0,
+  `ps_discipline_sid` int NULL DEFAULT 0 COMMENT 'tbl_discipline_sub:discipline_sid',
+  `ps_adm_id` int NULL DEFAULT 0 COMMENT 'tbl_admission_type:adm_id',
+  `ps_s_no` int NULL DEFAULT 0 COMMENT 'tbl_sessions:s_no',
+  `ps_sub_id` int NULL DEFAULT 0 COMMENT 'tbl_subjects:sub_id',
+  `ps_created_by` int NOT NULL DEFAULT 0,
+  `ps_created_on` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `ps_status` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`ps_id`) USING BTREE,
+  INDEX `ps_p_id`(`ps_p_id`) USING BTREE,
+  INDEX `ps_discipline_id`(`ps_discipline_id`) USING BTREE,
+  INDEX `ps_discipline_sid`(`ps_discipline_sid`) USING BTREE,
+  INDEX `ps_adm_id`(`ps_adm_id`) USING BTREE,
+  INDEX `ps_s_no`(`ps_s_no`) USING BTREE,
+  INDEX `ps_sub_id`(`ps_sub_id`) USING BTREE
+) ENGINE = MyISAM AUTO_INCREMENT = 1195 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;
+

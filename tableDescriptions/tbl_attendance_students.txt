@@ -1,0 +1,104 @@
+Meta Description for tbl_attendance_students
+Table Purpose: This is the detailed student attendance tracking table that records individual student presence/absence for each lecture or class session. It maintains comprehensive attendance records linked to specific roster entries, subjects, teachers, and time slots, supporting both automated and manual attendance marking systems with detailed audit trails.
+Column Semantics & Description:
+
+att_stu_no: Primary key. The unique internal identifier for each attendance record.
+att_a_no (Foreign Key -> tbl_applicants:a_no): Links to the specific student this attendance record belongs to.
+att_lec_number: The lecture/class number in the sequence (1st period, 2nd period, etc.).
+att_lec_room_number: The classroom or room number where the lecture took place.
+Academic Context Fields:
+
+att_campus_id (FK -> tbl_campuses:camp_no): The campus where attendance was recorded
+att_session_id: The academic session
+att_program_id (FK -> tbl_programs:p_id): The academic program
+att_discipline_id (FK -> tbl_discipline:discipline_id): The discipline
+att_section_id (FK -> tbl_sections:sec_no): The section/class
+
+
+att_roster_id (FK -> tbl_roster:roster_id): Links to the specific roster entry, connecting student enrollment to attendance.
+att_subject_id (FK -> tbl_subjects:sub_id): The subject for which attendance was taken.
+att_teacher_id: The teacher who conducted the class/took attendance.
+att_datetime: The exact date and time when attendance was recorded.
+att_status: The attendance status code ('P' = Present, 'L' = Late, 'A' = Absent).
+att_stu_id: The student's registration number for quick reference.
+Check-in/Check-out Tracking:
+
+att_stu_type_in/out: Method of attendance marking (Automated, Manual)
+att_stu_camp_id_in/out: Campus card/ID used for check-in/out
+att_stu_ter_ip_in/out: Terminal IP address where attendance was marked
+att_stu_dt_in/out: Exact timestamps of check-in and check-out
+
+
+att_stu_rm_in/out: Remarks or additional notes for check-in/check-out events.
+Audit and Control Fields:
+
+att_stu_status: Status of the attendance record (active/inactive)
+created_on: When the record was created
+client_ip: IP address of the client system
+is_posted: Whether the attendance has been officially processed
+
+
+
+Relationships:
+
+tbl_applicants (via att_a_no)
+tbl_campuses (via att_campus_id)
+tbl_programs (via att_program_id)
+tbl_discipline (via att_discipline_id)
+tbl_sections (via att_section_id)
+tbl_roster (via att_roster_id)
+tbl_subjects (via att_subject_id)
+
+
+Schema: 
+
+DROP TABLE IF EXISTS `tbl_attendance_students`; 
+CREATE TABLE `tbl_attendance_students`  (
+  `att_stu_no` bigint NOT NULL AUTO_INCREMENT,
+  `att_a_no` int NOT NULL,
+  `att_lec_number` smallint NULL DEFAULT 0,
+  `att_lec_room_number` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT '0',
+  `att_campus_id` int NULL DEFAULT NULL COMMENT 'tbl_campuses:camp_no',
+  `att_session_id` int NULL DEFAULT NULL,
+  `att_program_id` int NULL DEFAULT NULL COMMENT 'tbl_programs:p_id',
+  `att_discipline_id` int NULL DEFAULT NULL COMMENT 'tbl_discipline:discipline_id',
+  `att_section_id` int NULL DEFAULT NULL COMMENT 'tbl_sections:sec_no',
+  `att_roster_id` bigint NOT NULL COMMENT 'tbl_roster:roster_id',
+  `att_subject_id` int NULL DEFAULT NULL COMMENT 'tbl_subjects:sub_id',
+  `att_teacher_id` int NULL DEFAULT NULL,
+  `att_datetime` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `att_status` varchar(1) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL COMMENT 'P,L,A',
+  `att_stu_id` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'tbl_applicants:a_reg',
+  `att_stu_type_in` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'Automated',
+  `att_stu_camp_id_in` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `att_stu_ter_ip_in` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `att_stu_dt_in` datetime NULL DEFAULT NULL,
+  `att_stu_type_out` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'Automated',
+  `att_stu_camp_id_out` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `att_stu_ter_ip_out` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `att_stu_dt_out` datetime NULL DEFAULT NULL,
+  `att_stu_status` tinyint NOT NULL DEFAULT 1,
+  `att_stu_rm_in` text CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL,
+  `att_stu_rm_out` text CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL,
+  `created_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `client_ip` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `is_posted` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`att_stu_no`) USING BTREE,
+  INDEX `att_a_no`(`att_a_no` ASC) USING BTREE,
+  INDEX `att_lec_number`(`att_lec_number` ASC) USING BTREE,
+  INDEX `att_lec_room_number`(`att_lec_room_number` ASC) USING BTREE,
+  INDEX `att_campus_id`(`att_campus_id` ASC) USING BTREE,
+  INDEX `att_session_id`(`att_session_id` ASC) USING BTREE,
+  INDEX `att_program_id`(`att_program_id` ASC) USING BTREE,
+  INDEX `att_discipline_id`(`att_discipline_id` ASC) USING BTREE,
+  INDEX `att_section_id`(`att_section_id` ASC) USING BTREE,
+  INDEX `att_roster_id`(`att_roster_id` ASC) USING BTREE,
+  INDEX `att_subject_id`(`att_subject_id` ASC) USING BTREE,
+  INDEX `att_teacher_id`(`att_teacher_id` ASC) USING BTREE,
+  INDEX `att_datetime`(`att_datetime` ASC) USING BTREE,
+  INDEX `att_stu_id`(`att_stu_id` ASC) USING BTREE,
+  INDEX `att_stu_type_in`(`att_stu_type_in` ASC) USING BTREE,
+  INDEX `att_stu_camp_id_in`(`att_stu_camp_id_in` ASC) USING BTREE,
+  INDEX `att_stu_dt_in`(`att_stu_dt_in` ASC) USING BTREE,
+  INDEX `att_status`(`att_status` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 26674173 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci;

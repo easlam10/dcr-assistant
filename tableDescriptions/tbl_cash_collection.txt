@@ -1,0 +1,158 @@
+Meta Description for tbl_cash_collection
+Table Purpose: This is the comprehensive financial transactions table that manages all fee collections, payments, and financial records for students. It serves as the central repository for tracking tuition fees, admission fees, discounts, installments, and various other charges throughout a student's academic lifecycle. This table handles complex fee structures including multiple fee types, discount mechanisms, installment plans, and payment tracking.
+Column Semantics & Description:
+
+cc_no: Primary key. The unique internal identifier for each cash collection record.
+fee_no: Sequential fee number or invoice number for this transaction.
+fee_a_no (Foreign Key -> tbl_applicants:a_no): Links to the specific applicant/student this fee collection belongs to.
+fee_a_reg: The applicant's registration number for quick reference and reporting.
+fee_date: The date when this fee was due or processed.
+fee_month: The academic month this fee applies to (for monthly fee structures).
+fee_session_id, fee_project_id, fee_campus_id, fee_program_id, fee_discipline_id, fee_discipline_sid, fee_adm_id, fee_sec_no: Contextual identifiers linking this fee to specific academic and administrative entities.
+fee_roll_no: The student's roll number at the time of this fee collection.
+Discount Fields (fee_discount_id, fee_discount_percentage, fee_discount_amount, etc.): Comprehensive discount tracking including discount types, percentages, amounts, and reasons.
+Fee Amount Fields: Detailed breakdown of various fee components:
+
+fee_admission_amount: One-time admission fee
+fee_security_amount: Refundable security deposit
+fee_annual_amount: Annual charges
+fee_tuition_amount, fee_tuition_a_amount: Regular and advanced tuition fees
+fee_lab_amount: Laboratory usage fees
+fee_misc_amount: Miscellaneous charges
+fee_lms_amount, fee_library_amount, fee_exam_amount, fee_id_card_amount: Specific service fees
+
+
+Fee Discount Fields: Individual discount amounts for each fee type (fee_admission_discount, fee_tuition_discount, etc.).
+fee_full_amount: Total amount before any discounts.
+fee_discount_total_amount: Total discount amount applied.
+fee_final_amount: Net amount after all discounts.
+fee_installments, fee_installment_amount: Installment plan details for fee payment.
+fee_received_amount, fee_received_total_amount, fee_balance: Payment tracking showing amounts received and outstanding balance.
+fee_adjustment_01, fee_adjustment_02: Manual adjustments to the fee structure.
+fee_pfy_amount: Previous financial year amount (for carry-forward balances).
+Status and Control Fields:
+
+fee_posted: Whether this fee has been officially posted/confirmed
+is_pfy, is_confirm, is_admission, is_repeater, is_promoted: Boolean flags for various student states
+fee_prospectus, fee_prospectus_received: Prospectus fee tracking
+
+
+Audit Fields: created_by, created_on, posted_by, posted_on for complete transaction traceability.
+
+Relationships:
+
+tbl_applicants (via fee_a_no)
+tbl_users (via fee_created_by, fee_posted_by, cc_created_by)
+References to academic structure tables (campuses, programs, disciplines, sections, etc.)
+
+Schema:
+
+DROP TABLE IF EXISTS `tbl_cash_collection`; 
+CREATE TABLE `tbl_cash_collection`  (
+  `cc_no` int NOT NULL AUTO_INCREMENT,
+  `fee_no` int NOT NULL,
+  `fee_a_no` int NOT NULL,
+  `fee_a_reg` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL,
+  `fee_date` date NULL DEFAULT NULL,
+  `fee_month` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '0',
+  `fee_session_id` int NULL DEFAULT 0,
+  `fee_project_id` int NULL DEFAULT 0,
+  `fee_campus_id` int NULL DEFAULT 0,
+  `fee_program_id` int NULL DEFAULT 0,
+  `fee_discipline_id` int NULL DEFAULT 0,
+  `fee_discipline_sid` int NULL DEFAULT 0,
+  `fee_adm_id` int NULL DEFAULT 0,
+  `fee_sec_no` int NULL DEFAULT 0,
+  `fee_roll_no` int NULL DEFAULT 0,
+  `fee_discount_id` int NULL DEFAULT 0,
+  `fee_discount_percentage` int NULL DEFAULT 0,
+  `fee_discount_amount` int NULL DEFAULT 0,
+  `fee_admission_amount` int NULL DEFAULT 0,
+  `fee_security_amount` int NULL DEFAULT 0,
+  `fee_annual_amount` int NULL DEFAULT 0,
+  `fee_ac_amount` int NULL DEFAULT 0,
+  `fee_lim_amount` int NULL DEFAULT 0,
+  `fee_thub_amount` int NULL DEFAULT 0,
+  `fee_misc_amount` int NULL DEFAULT 0,
+  `fee_lab_amount` int NULL DEFAULT 0,
+  `fee_tuition_a_amount` int NULL DEFAULT 0,
+  `fee_tuition_amount` int NULL DEFAULT 0,
+  `fee_admission_discount` int NULL DEFAULT 0,
+  `fee_security_discount` int NULL DEFAULT 0,
+  `fee_annual_discount` int NULL DEFAULT 0,
+  `fee_ac_discount` int NULL DEFAULT 0,
+  `fee_tuition_a_discount` int NULL DEFAULT 0,
+  `fee_tuition_discount` int NULL DEFAULT 0,
+  `fee_disc_discount_amount` int NULL DEFAULT 0,
+  `fee_disc_discount_reason` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '0',
+  `fee_other_discount_id` int NULL DEFAULT 0,
+  `fee_other_discount_percentage` int NULL DEFAULT 0,
+  `fee_other_discount_amount` int NULL DEFAULT 0,
+  `fee_full_amount` int NULL DEFAULT 0,
+  `fee_discount_total_amount` int NULL DEFAULT 0,
+  `fee_final_amount` int NULL DEFAULT 0,
+  `fee_installments` int NULL DEFAULT 1,
+  `fee_installment_amount` int NULL DEFAULT 0,
+  `fee_adjustment_01` int NULL DEFAULT 0,
+  `fee_adjustment_02` int NULL DEFAULT 0,
+  `fee_pfy_amount` int NULL DEFAULT 0,
+  `fee_received_amount` int NULL DEFAULT 0,
+  `fee_received_total_amount` int NULL DEFAULT 0,
+  `fee_balance` int NULL DEFAULT 0,
+  `fee_other_type` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `fee_other_amount_due` int NULL DEFAULT 0,
+  `fee_other_amount_received` int NULL DEFAULT 0,
+  `fee_other_remarks` varchar(250) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `fee_prospectus` tinyint(1) NULL DEFAULT 0,
+  `fee_prospectus_received` int NULL DEFAULT 0,
+  `fee_posted` tinyint(1) NOT NULL DEFAULT 0,
+  `fee_posted_by` int NULL DEFAULT 0,
+  `fee_posted_on` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+  `fee_created_by` int NOT NULL DEFAULT 1,
+  `fee_created_on` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `fee_status` tinyint(1) NOT NULL DEFAULT 1,
+  `is_pfy` tinyint(1) NULL DEFAULT 0,
+  `is_confirm` tinyint(1) NULL DEFAULT 0,
+  `is_admission` tinyint(1) NULL DEFAULT 0,
+  `is_repeater` tinyint(1) NULL DEFAULT 0,
+  `repeater_date` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+  `repeater_remarks` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
+  `is_promoted` tinyint(1) NULL DEFAULT 0,
+  `cc_created_by` int NULL DEFAULT 0,
+  `cc_created_on` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+  `cc_status` tinyint(1) NULL DEFAULT 1,
+  `fee_lms_amount` int NULL DEFAULT NULL,
+  `fee_library_amount` int NULL DEFAULT NULL,
+  `fee_exam_amount` int NULL DEFAULT NULL,
+  `fee_id_card_amount` int NULL DEFAULT NULL,
+  `fee_service_amount` int NULL DEFAULT NULL,
+  `fee_board_reg_amount` int NULL DEFAULT NULL,
+  `fee_board_adm_amount` int NULL DEFAULT NULL,
+  `fee_rnt_amount` int NULL DEFAULT NULL,
+  `fee_lms_discount` int NULL DEFAULT NULL,
+  `fee_library_discount` int NULL DEFAULT NULL,
+  `fee_exam_discount` int NULL DEFAULT NULL,
+  `fee_id_card_discount` int NULL DEFAULT NULL,
+  `fee_service_discount` int NULL DEFAULT NULL,
+  `fee_board_reg_discount` int NULL DEFAULT NULL,
+  `fee_board_adm_discount` int NULL DEFAULT NULL,
+  `fee_rnt_discount` int NULL DEFAULT NULL,
+  `fee_lim_discount` int NULL DEFAULT NULL,
+  `fee_fine_discount` int NULL DEFAULT NULL,
+  `fee_fine_amount` int NOT NULL DEFAULT 0,
+  PRIMARY KEY (`cc_no`) USING BTREE,
+  INDEX `fee_a_no`(`fee_a_no` ASC) USING BTREE,
+  INDEX `fee_a_reg`(`fee_a_reg` ASC) USING BTREE,
+  INDEX `fee_date`(`fee_date` ASC) USING BTREE,
+  INDEX `fee_session_id`(`fee_session_id` ASC) USING BTREE,
+  INDEX `fee_project_id`(`fee_project_id` ASC) USING BTREE,
+  INDEX `fee_campus_id`(`fee_campus_id` ASC) USING BTREE,
+  INDEX `fee_program_id`(`fee_program_id` ASC) USING BTREE,
+  INDEX `fee_discipline_id`(`fee_discipline_id` ASC) USING BTREE,
+  INDEX `fee_adm_id`(`fee_adm_id` ASC) USING BTREE,
+  INDEX `fee_discipline_sid`(`fee_discipline_sid` ASC) USING BTREE,
+  INDEX `fee_sec_no`(`fee_sec_no` ASC) USING BTREE,
+  INDEX `fee_posted`(`fee_posted` ASC) USING BTREE,
+  INDEX `fee_posted_by`(`fee_posted_by` ASC) USING BTREE,
+  INDEX `fee_no`(`fee_no` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1061110 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci;
