@@ -69,7 +69,6 @@ export async function searchDatabase(searchTerm) {
       "tbl_applicants",
       "tbl_programs",
       "tbl_campuses",
-      "tbl_sessions",
       "tbl_fee_structure",
       "tbl_staff_basic",
     ];

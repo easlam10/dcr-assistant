@@ -10,7 +10,6 @@ class ReasoningModel {
   constructor(aiModel = "claude-sonnet-4-20250514") {
     this.questionMatcher = null;
     this.sqlGenerator = null;
-    this.conversationMemory = [];
     this.aiModel = aiModel; // "gpt-4o" or "claude-sonnet-4-20250514"
   }
 
@@ -44,13 +43,6 @@ class ReasoningModel {
    */
   async processQuery(userQuery, conversationHistory = []) {
     try {
-      // Add to conversation memory
-      this.conversationMemory.push({
-        role: "user",
-        content: userQuery,
-        timestamp: new Date(),
-      });
-
       console.log(`🔍 Processing query: "${userQuery}"`);
 
       // Step 1: Semantic question matching
@@ -119,13 +111,6 @@ class ReasoningModel {
         response = await this.processOutOfScope(userQuery, matchResult);
         toolUsed = "out_of_scope";
       }
-
-      // Add response to conversation memory
-      this.conversationMemory.push({
-        role: "assistant",
-        content: response,
-        timestamp: new Date(),
-      });
 
       return {
         response,
@@ -287,20 +272,6 @@ class ReasoningModel {
       console.error("❌ Error getting question details:", error.message);
       return null;
     }
-  }
-
-  /**
-   * Get conversation memory
-   */
-  getConversationMemory() {
-    return this.conversationMemory;
-  }
-
-  /**
-   * Clear conversation memory
-   */
-  clearConversationMemory() {
-    this.conversationMemory = [];
   }
 
   /**

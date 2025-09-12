@@ -23,11 +23,8 @@ export async function POST(request) {
   try {
     console.log("🚀 Chat API endpoint called");
 
-    const { message, conversationId, conversationContext } =
-      await request.json();
+    const { message } = await request.json();
     console.log(`📨 Received message: "${message}"`);
-    console.log(`🆔 Conversation ID: ${conversationId || "Not provided"}`);
-    console.log(`🧠 Conversation Context: ${conversationContext || "None"}`);
 
     if (!message || typeof message !== "string") {
       console.log("❌ Invalid message format");
@@ -72,10 +69,7 @@ export async function POST(request) {
 
     // Process the message using the reasoning model directly
     console.log("🤖 Processing message with reasoning model...");
-    const result = await reasoningModel.processQuery(
-      message,
-      conversationContext || []
-    );
+    const result = await reasoningModel.processQuery(message, []);
     console.log("✅ Message processed successfully");
 
     // Return the response
@@ -83,7 +77,6 @@ export async function POST(request) {
 
     return NextResponse.json({
       success: true,
-      conversationId: conversationId,
       response: result.response,
       intent: result.intent,
       toolUsed: result.toolUsed,
@@ -94,29 +87,6 @@ export async function POST(request) {
     console.error("🔍 Error stack:", error.stack);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
-    );
-  }
-}
-
-// GET handler for listing sessions
-export async function GET(request) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const limit = parseInt(searchParams.get("limit") || "10", 10);
-
-    // Get all sessions
-    const sessions = await listSessions(limit);
-
-    return NextResponse.json({
-      sessions,
-      count: sessions.length,
-      timestamp: new Date().toISOString(),
-    });
-  } catch (error) {
-    console.error("❌ Error listing sessions:", error);
-    return NextResponse.json(
-      { error: "Failed to list sessions" },
       { status: 500 }
     );
   }

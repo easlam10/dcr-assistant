@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { User, Bot, Database, Brain, Info } from "lucide-react";
+import { User, Bot } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -10,11 +10,6 @@ export default function ChatMessage({
   isUser = false,
   metadata = {},
 }) {
-  // Extract relevant metadata
-  const contextUsed = metadata.contextUsed;
-  const entitiesTracked = metadata.entitiesTracked || [];
-  const lastQueryPurpose = metadata.lastQueryPurpose;
-  const conversationLength = metadata.conversationLength || 0;
 
   return (
     <div
@@ -37,61 +32,6 @@ export default function ChatMessage({
             : "bg-white text-gray-800 border border-gray-100"
         )}
       >
-        {/* AI Message Metadata */}
-        {!isUser && metadata && Object.keys(metadata).length > 0 && (
-          <div className="mb-3 p-2 bg-gray-50 rounded-lg border border-gray-200">
-            <div className="flex items-center gap-2 text-xs text-gray-600 mb-2">
-              <Info className="w-3 h-3" />
-              <span className="font-medium">AI Assistant Info</span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              {contextUsed && (
-                <div className="flex items-center gap-1 text-green-600">
-                  <Brain className="w-3 h-3" />
-                  <span>Context Used</span>
-                </div>
-              )}
-
-              {conversationLength > 0 && (
-                <div className="flex items-center gap-1 text-blue-600">
-                  <Database className="w-3 h-3" />
-                  <span>{conversationLength} messages</span>
-                </div>
-              )}
-            </div>
-
-            {entitiesTracked.length > 0 && (
-              <div className="mt-2 pt-2 border-t border-gray-200">
-                <div className="text-xs text-gray-500 mb-1">Tracking:</div>
-                <div className="flex flex-wrap gap-1">
-                  {entitiesTracked.slice(0, 3).map((entity, index) => (
-                    <span
-                      key={index}
-                      className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full"
-                    >
-                      {entity}
-                    </span>
-                  ))}
-                  {entitiesTracked.length > 3 && (
-                    <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
-                      +{entitiesTracked.length - 3} more
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {lastQueryPurpose && (
-              <div className="mt-2 pt-2 border-t border-gray-200">
-                <div className="text-xs text-gray-500 mb-1">Last Query:</div>
-                <div className="text-xs text-gray-700 bg-gray-100 p-2 rounded">
-                  {lastQueryPurpose}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Message Content */}
         <ReactMarkdown
@@ -125,15 +65,6 @@ export default function ChatMessage({
           {message}
         </ReactMarkdown>
 
-        {/* Context Usage Indicator */}
-        {!isUser && contextUsed && (
-          <div className="mt-3 pt-2 border-t border-gray-200">
-            <div className="flex items-center gap-2 text-xs text-green-600">
-              <Brain className="w-3 h-3" />
-              <span>Answered using conversation context</span>
-            </div>
-          </div>
-        )}
       </div>
 
       {isUser && (

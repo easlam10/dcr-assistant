@@ -100,7 +100,7 @@ ${JSON.stringify(tableData, null, 2)}
 2. Analyze the available table data to understand table structures and relationships
 3. Generate a valid MySQL query that answers the user's question
 4. Use appropriate JOINs based on table relationships
-5. Include proper WHERE clauses for filtering
+5. Include proper WHERE clauses for filtering with actual values, not parameters
 6. Use LIMIT if the result might be large (suggest 100 for large datasets)
 7. Follow the SQL hint provided: "${matchedQuestion.sql_hint}"
 8. Return ONLY the SQL query - no markdown, no backticks, no explanations
@@ -110,6 +110,7 @@ ${JSON.stringify(tableData, null, 2)}
 - Use proper MySQL syntax
 - Consider table relationships for JOINs
 - Include appropriate filtering based on the question context
+- Use actual values in WHERE clauses, NOT parameter placeholders (?)
 
 SQL Query:`;
 
@@ -153,7 +154,22 @@ SQL Query:`;
   async executeSQLQuery(sqlQuery) {
     try {
       console.log("⚡ Executing SQL query...");
-      const [rows] = await this.mysqlConnection.execute(sqlQuery);
+
+      // Replace parameter placeholders with actual values or remove them
+      let processedQuery = sqlQuery;
+
+      // Replace common parameter patterns with default values or remove them
+      processedQuery = processedQuery.replace(/\?/g, "NULL");
+      processedQuery = processedQuery.replace(/WHERE\s+\w+\s*=\s*NULL/g, "");
+      processedQuery = processedQuery.replace(/AND\s+\w+\s*=\s*NULL/g, "");
+      processedQuery = processedQuery.replace(/OR\s+\w+\s*=\s*NULL/g, "");
+
+      // Clean up any double spaces or trailing commas
+      processedQuery = processedQuery.replace(/\s+/g, " ").trim();
+
+      console.log("📝 Processed SQL query:", processedQuery);
+
+      const [rows] = await this.mysqlConnection.execute(processedQuery);
       console.log(
         `✅ Query executed successfully, returned ${rows.length} rows`
       );

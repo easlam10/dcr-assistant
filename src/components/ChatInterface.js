@@ -5,11 +5,9 @@ import ChatMessage from "./ChatMessage";
 import ChatInput from "./ChatInput";
 import { Bot, RefreshCw, Trash2 } from "lucide-react";
 
-export default function ChatInterface({ initialConversationId = null }) {
+export default function ChatInterface() {
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [conversationId, setConversationId] = useState(initialConversationId);
-  const [conversationContext, setConversationContext] = useState(null);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
@@ -19,51 +17,6 @@ export default function ChatInterface({ initialConversationId = null }) {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
-
-  // Initialize conversation ID on component mount and fetch messages if ID is provided
-  useEffect(() => {
-    if (!conversationId) {
-      setConversationId(
-        `conv_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
-      );
-    } else {
-      // Fetch messages for this conversation ID
-      fetchConversationMessages(conversationId);
-    }
-  }, [conversationId]);
-
-  // Function to fetch messages for a specific conversation
-  const fetchConversationMessages = async (chatId) => {
-    try {
-      setIsLoading(true);
-      const response = await fetch(
-        `/api/chat/messages?conversationId=${chatId}`
-      );
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data.messages && data.messages.length > 0) {
-          setMessages(
-            data.messages.map((msg) => ({
-              id: msg._id || Date.now() + Math.random(),
-              content: msg.isUser ? msg.message : msg.response,
-              isUser: msg.isUser,
-              timestamp: new Date(msg.timestamp),
-              metadata: msg.metadata || {},
-            }))
-          );
-
-          if (data.context) {
-            setConversationContext(data.context);
-          }
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching conversation messages:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const sendMessage = async (message) => {
     if (!message.trim()) return;
@@ -87,8 +40,6 @@ export default function ChatInterface({ initialConversationId = null }) {
         },
         body: JSON.stringify({
           message,
-          conversationId,
-          conversationContext: conversationContext || null,
         }),
       });
 
@@ -108,11 +59,6 @@ export default function ChatInterface({ initialConversationId = null }) {
       };
 
       setMessages((prev) => [...prev, aiMessage]);
-
-      // Update conversation context if provided
-      if (data.conversationContext) {
-        setConversationContext(data.conversationContext);
-      }
     } catch (error) {
       console.error("Error sending message:", error);
 
@@ -130,23 +76,19 @@ export default function ChatInterface({ initialConversationId = null }) {
     }
   };
 
-  // Reset conversation
-  const resetConversation = () => {
+  // Reset chat
+  const resetChat = () => {
     setMessages([]);
-    setConversationContext(null);
-    setConversationId(
-      `conv_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
-    );
   };
 
-  // Clear conversation history but keep current session
+  // Clear chat history
   const clearHistory = () => {
     setMessages([]);
   };
 
   return (
     <div className="flex flex-col h-full bg-gray-50">
-      {/* Header with conversation controls */}
+      {/* Header with chat controls */}
       <div className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
@@ -155,9 +97,7 @@ export default function ChatInterface({ initialConversationId = null }) {
           <div>
             <h3 className="font-semibold text-gray-800">KIPS ERP Assistant</h3>
             <p className="text-sm text-gray-500">
-              {conversationContext
-                ? `Context: ${conversationContext}`
-                : "New conversation"}
+              Ask me anything about the database
             </p>
           </div>
         </div>
@@ -165,14 +105,14 @@ export default function ChatInterface({ initialConversationId = null }) {
           <button
             onClick={clearHistory}
             className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-            title="Clear conversation history"
+            title="Clear chat history"
           >
             <Trash2 className="w-4 h-4" />
           </button>
           <button
-            onClick={resetConversation}
+            onClick={resetChat}
             className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-            title="Start new conversation"
+            title="Start new chat"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -194,46 +134,46 @@ export default function ChatInterface({ initialConversationId = null }) {
               programs, fee structures, and other educational management topics.
             </p>
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 max-w-md">
-              <h3 className="font-medium text-blue-800 mb-2">
-                💡 Conversation Features
-              </h3>
+              <h3 className="font-medium text-blue-800 mb-2">💡 How to Use</h3>
               <ul className="text-sm text-blue-700 space-y-1">
-                <li>• I remember our conversation context</li>
-                <li>• Ask follow-up questions naturally</li>
-                <li>• I'll use previous data when possible</li>
-                <li>• Intelligent query generation</li>
+                <li>• Ask questions about student data</li>
+                <li>• Query attendance information</li>
+                <li>• Get faculty details</li>
+                <li>• Ask about programs and admissions</li>
               </ul>
             </div>
           </div>
         ) : (
-          <div className="space-y-4 p-4">
-            {messages.map((message) => (
-              <ChatMessage
-                key={message.id}
-                message={message.content}
-                isUser={message.isUser}
-                metadata={message.metadata}
-              />
-            ))}
-            {isLoading && (
-              <div className="flex gap-3 p-4">
-                <div className="flex-shrink-0 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center shadow-sm">
-                  <div className="typing-indicator">
-                    <span></span>
-                    <span></span>
-                    <span></span>
+          <div className="max-w-4xl mx-auto px-4 py-6">
+            <div className="space-y-4">
+              {messages.map((message) => (
+                <ChatMessage
+                  key={message.id}
+                  message={message.content}
+                  isUser={message.isUser}
+                  metadata={message.metadata}
+                />
+              ))}
+              {isLoading && (
+                <div className="flex gap-3">
+                  <div className="flex-shrink-0 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center shadow-sm">
+                    <div className="typing-indicator">
+                      <span></span>
+                      <span></span>
+                      <span></span>
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-xl px-4 py-3 border border-gray-100 shadow-sm">
+                    <div className="typing-indicator">
+                      <span></span>
+                      <span></span>
+                      <span></span>
+                    </div>
                   </div>
                 </div>
-                <div className="bg-white rounded-xl px-4 py-3 border border-gray-100 shadow-sm">
-                  <div className="typing-indicator">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                  </div>
-                </div>
-              </div>
-            )}
-            <div ref={messagesEndRef} />
+              )}
+              <div ref={messagesEndRef} />
+            </div>
           </div>
         )}
       </div>
